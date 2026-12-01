@@ -7,7 +7,7 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_USER = "masamba25";
-const DEFAULT_PASS_HASH = "1122";
+const DEFAULT_PASS_HASH = "b3282a2f2a28757b3a18ab833de16a9c54518c0b0cf493e3f0a7cf09386f326a";
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
 const DEFAULT_ERP = {
@@ -92,7 +92,16 @@ async function sha256Hex(text) {
 }
 
 function getActiveHash() {
-  return localStorage.getItem(STORAGE_KEYS.authHash) || DEFAULT_PASS_HASH;
+  const storedHash = localStorage.getItem(STORAGE_KEYS.authHash);
+
+  // Migrasi otomatis dari versi lama yang menyimpan password default
+  // sebagai teks biasa ("1122"), bukan SHA-256.
+  if (storedHash === "1122") {
+    localStorage.setItem(STORAGE_KEYS.authHash, DEFAULT_PASS_HASH);
+    return DEFAULT_PASS_HASH;
+  }
+
+  return storedHash || DEFAULT_PASS_HASH;
 }
 
 function isAuthenticated() {
