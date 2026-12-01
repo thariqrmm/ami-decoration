@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ami Decoration (AD) — Jasa Dekorasi Acara Profesional &amp; Booking Online</title>
+  <meta
+    name="description"
+    content="Ami Decoration (AD): jasa dekorasi lamaran, akad, wedding, ulang tahun, aqiqah, dan event kantor dengan katalog interaktif, simulasi biaya, keranjang, dan checkout online."
+  />
+  <link rel="icon" type="image/svg+xml" href="logo-ad.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="promo-bar">
+    Promo Booking Bulan Ini: Gunakan kode <strong>AMIBARU10</strong> untuk diskon 10% semua paket dekorasi!
+    <button type="button" id="applyPromoQuickBtn">Pakai Kode</button>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#beranda" class="brand">
+        <img src="logo-ad.svg" alt="Logo AD Ami Decoration" class="brand-logo" />
+        <div class="brand-text">
+          <strong>Ami Decoration</strong>
+          <span>Event &amp; Backdrop Specialist</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#proses">Proses 01–05</a>
+        <a href="#katalog">Katalog Paket</a>
+        <a href="#simulasi">Simulasi Biaya</a>
+        <a href="#riwayat">Pesanan Saya</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline" id="openCartBtn">
+          Keranjang <span class="cart-badge" id="cartCountBadge">0</span>
+        </button>
+        <button type="button" class="btn btn-amber" id="quickCheckoutBtn">
+          Checkout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="beranda">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">AD • Dekorasi Estetik, Rapi &amp; Tepat Waktu</span>
+          <h1>
+            Wujudkan Momen Spesial Bersama <span>Ami Decoration</span>
+          </h1>
+          <p>
+            Dari lamaran intim, akad nikah, ulang tahun, hingga acara perusahaan — pilih paket dekorasi, atur nuansa warna, hitung estimasi biaya, dan lakukan checkout booking langsung dari satu halaman.
+          </p>
+          <div class="hero-cta">
+            <a href="#katalog" class="btn btn-primary">Jelajahi Paket Dekorasi</a>
+            <a href="#simulasi" class="btn btn-outline">Hitung Biaya Custom</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-card">
+              <strong>350+</strong>
+              <span>Acara Sukses Terpasang</span>
+            </div>
+            <div class="stat-card">
+              <strong>DP 30%</strong>
+              <span>Kunci Tanggal Acara</span>
+            </div>
+            <div class="stat-card">
+              <strong>4.9 / 5</strong>
+              <span>Rating Kepuasan Klien</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-preview" aria-label="Pratinjau Nuansa Dekorasi">
+          <div class="preview-stage" id="heroStage" style="background: linear-gradient(135deg, #1c5fad, #58b8f5);">
+            <div class="preview-top">
+              <span class="preview-tag" id="stageThemeLabel">Royal Blue &amp; Gold</span>
+              <img src="logo-ad.svg" alt="AD" width="38" height="38" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.8);" />
+            </div>
+            <div class="preview-arch">
+              <strong id="stageTitle">Backdrop Arch 3m</strong>
+              <span id="stageSub">Bunga Premium + Warm Spotlight</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <small id="stageNote">Cocok untuk Lamaran &amp; Akad</small>
+              <button type="button" class="btn btn-amber btn-sm" id="heroOrderThemeBtn">
+                Pilih Tema Ini
+              </button>
+            </div>
+          </div>
+
+          <div class="theme-swatches" role="group" aria-label="Pilih tema warna dekorasi">
+            <button type="button" class="swatch-btn active" data-theme="royal">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #1c5fad, #ffd043);"></span>
+              Royal Blue &amp; Gold
+            </button>
+            <button type="button" class="swatch-btn" data-theme="sage">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #2f6f5e, #d9e7dc);"></span>
+              Sage Garden
+            </button>
+            <button type="button" class="swatch-btn" data-theme="pastel">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #c95b8b, #fbd7e6);"></span>
+              Pastel Romantic
+            </button>
+            <button type="button" class="swatch-btn" data-theme="mono">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #1f2937, #e5e7eb);"></span>
+              Modern Classic
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5-Step Process Board -->
+    <section class="section" id="proses">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Alur Pemesanan 5 Langkah (01–05)</h2>
+            <p>Klik setiap kolom langkah di bawah ini untuk melihat detail proses pemesanan di Ami Decoration.</p>
+          </div>
+          <a href="#katalog" class="btn btn-outline btn-sm">Mulai dari Katalog →</a>
+        </div>
+
+        <div class="steps-board">
+          <div class="steps-rail" aria-label="Pintasan bagian halaman">
+            <img src="logo-ad.svg" alt="Logo AD" class="rail-logo" />
+            <div class="rail-icons">
+              <button type="button" class="rail-icon-btn active" data-jump="#beranda" title="Beranda">🏠</button>
+              <button type="button" class="rail-icon-btn" data-jump="#katalog" title="Katalog Paket">🎀</button>
+              <button type="button" class="rail-icon-btn" data-jump="#simulasi" title="Simulasi Biaya">🧮</button>
+              <button type="button" class="rail-icon-btn" data-action="checkout" title="Checkout">🛒</button>
+              <button type="button" class="rail-icon-btn" data-jump="#faq" title="Bantuan &amp; FAQ">💬</button>
+            </div>
+          </div>
+
+          <button type="button" class="step-col blue active" data-step="0">
+            <div>
+              <div class="step-num">01</div>
+              <div class="step-divider"></div>
+              <h3 class="step-title">Konsultasi &amp; Tema</h3>
+              <div class="step-icon-circle">🎨</div>
+              <p class="step-desc">Tentukan jenis acara, nuansa warna, serta ukuran ruang lokasi.</p>
+            </div>
+            <span class="step-cta">Lihat Panduan</span>
+          </button>
+
+          <button type="button" class="step-col yellow" data-step="1">
+            <div>
+              <div class="step-num">02</div>
+              <div class="step-divider"></div>
+              <h3 class="step-title">Pilih Paket</h3>
+              <div class="step-icon-circle">✨</div>
+              <p class="step-desc">Bandingkan paket Lamaran, Wedding, Birthday, atau Corporate.</p>
+            </div>
+            <span class="step-cta">Buka Katalog</span>
+          </button>
+
+          <button type="button" class="step-col blue" data-step="2">
+            <div>
+              <div class="step-num">03</div>
+              <div class="step-divider"></div>
+              <h3 class="step-title">Atur Add-On</h3>
+              <div class="step-icon-circle">🛠️</div>
+              <p class="step-desc">Tambahkan welcome sign, kursi tiffany, lighting, atau bunga segar.</p>
+            </div>
+            <span class="step-cta">Hitung Custom</span>
+          </button>
+
+          <button type="button" class="step-col yellow" data-step="3">
+            <div>
+              <div class="step-num">04</div>
+              <div class="step-divider"></div>
+              <h3 class="step-title">Checkout &amp; DP</h3>
+              <div class="step-icon-circle">💳</div>
+              <p class="step-desc">Isi tanggal acara dan kunci jadwal dengan DP 30% atau Lunas.</p>
+            </div>
+            <span class="step-cta">Checkout Sekarang</span>
+          </button>
+
+          <button type="button" class="step-col blue" data-step="4">
+            <div>
+              <div class="step-num">05</div>
+              <div class="step-divider"></div>
+              <h3 class="step-title">Hari-H Berkesan</h3>
+              <div class="step-icon-circle">🎉</div>
+              <p class="step-desc">Tim AD memasang dekorasi tepat waktu &amp; bongkar seusai acara.</p>
+            </div>
+            <span class="step-cta">Cek Jadwal Saya</span>
+          </button>
+        </div>
+
+        <div class="step-detail-banner" id="stepDetailBanner">
+          <div>
+            <strong id="stepDetailTitle">Langkah 01 — Konsultasi &amp; Pemilihan Tema</strong>
+            <p id="stepDetailText" style="margin:4px 0 0; color: var(--muted);">
+              Mulai dengan memilih palet warna di bagian atas atau pilih paket siap pakai sesuai konsep acaramu.
+            </p>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="stepDetailBtn">Jelajahi Tema &amp; Paket</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catalog -->
+    <section class="section" id="katalog">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Katalog Paket &amp; Properti Dekorasi</h2>
+            <p>Pilih paket favorit Anda, lihat detail fasilitas, masukkan ke keranjang, atau langsung checkout.</p>
+          </div>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="filter-pills" role="tablist" aria-label="Filter kategori paket">
+            <button type="button" class="pill-btn active" data-cat="Semua">Semua</button>
+            <button type="button" class="pill-btn" data-cat="Lamaran">Lamaran</button>
+            <button type="button" class="pill-btn" data-cat="Wedding">Akad &amp; Wedding</button>
+            <button type="button" class="pill-btn" data-cat="Ulang Tahun">Ulang Tahun</button>
+            <button type="button" class="pill-btn" data-cat="Aqiqah">Aqiqah &amp; Syukuran</button>
+            <button type="button" class="pill-btn" data-cat="Add-on">Add-on Properti</button>
+          </div>
+
+          <div class="search-sort">
+            <input
+              type="search"
+              id="searchInput"
+              class="input"
+              placeholder="Cari paket atau item..."
+              aria-label="Cari paket dekorasi"
+            />
+            <select id="sortSelect" class="input" aria-label="Urutkan paket">
+              <option value="featured">Urutkan: Rekomendasi</option>
+              <option value="price-asc">Harga Terendah</option>
+              <option value="price-desc">Harga Tertinggi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- Custom Calculator -->
+    <section class="section" id="simulasi">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Simulasi &amp; Paket Dekorasi Custom</h2>
+            <p>Rancang spesifikasi dekorasi Anda sendiri dan tambahkan langsung ke keranjang checkout.</p>
+          </div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="panel-card">
+            <div class="form-grid">
+              <div class="field">
+                <label for="calcEvent">Jenis Acara</label>
+                <select id="calcEvent" class="input">
+                  <option value="1250000" data-label="Lamaran Intim">Lamaran Intim (Base Rp 1.250.000)</option>
+                  <option value="2400000" data-label="Akad / Resepsi">Akad / Resepsi (Base Rp 2.400.000)</option>
+                  <option value="1100000" data-label="Ulang Tahun / Sweet 17">Ulang Tahun / Sweet 17 (Base Rp 1.100.000)</option>
+                  <option value="1500000" data-label="Aqiqah &amp; Tasyakuran">Aqiqah &amp; Tasyakuran (Base Rp 1.500.000)</option>
+                  <option value="2100000" data-label="Corporate / Launching">Corporate / Launching (Base Rp 2.100.000)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="calcWidth">Lebar Backdrop (<span id="calcWidthLabel">3 Meter</span>)</label>
+                <input type="range" id="calcWidth" min="2" max="8" step="1" value="3" />
+              </div>
+
+              <div class="field">
+                <label for="calcFlower">Jenis Rangkaian Bunga</label>
+                <select id="calcFlower" class="input">
+                  <option value="0" data-label="Artificial Premium">Artificial Premium (Termasuk)</option>
+                  <option value="550000" data-label="Mix Fresh &amp; Artificial">Mix Fresh &amp; Artificial (+Rp 550.000)</option>
+                  <option value="1300000" data-label="Full Fresh Flowers">Full Fresh Flowers (+Rp 1.300.000)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="calcArea">Area Pemasangan</label>
+                <select id="calcArea" class="input">
+                  <option value="0" data-label="Dalam Kota">Dalam Kota (Gratis Transport)</option>
+                  <option value="250000" data-label="Pinggiran Kota">Pinggiran Kota (+Rp 250.000)</option>
+                  <option value="500000" data-label="Luar Kota Terdekat">Luar Kota Terdekat (+Rp 500.000)</option>
+                </select>
+              </div>
+
+              <div class="field full">
+                <label>Tambahan Properti &amp; Efek</label>
+                <div class="addon-checks">
+                  <label class="check-tile">
+                    <input type="checkbox" class="calc-addon" value="250000" data-name="Welcome Sign Acrylic + Stand" />
+                    Welcome Sign Acrylic (+Rp 250rb)
+                  </label>
+                  <label class="check-tile">
+                    <input type="checkbox" class="calc-addon" value="300000" data-name="4 Kursi Tiffany + Meja" />
+                    4 Kursi Tiffany + Meja (+Rp 300rb)
+                  </label>
+                  <label class="check-tile">
+                    <input type="checkbox" class="calc-addon" value="200000" data-name="Ambient Spotlight &amp; Fairy Light" />
+                    Spotlight &amp; Fairy Light (+Rp 200rb)
+                  </label>
+                  <label class="check-tile">
+                    <input type="checkbox" class="calc-addon" value="350000" data-name="Balon Garland Organik" />
+                    Balon Garland Organik (+Rp 350rb)
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="calc-summary">
+            <h3>Estimasi Paket Custom AD</h3>
+            <p style="margin:0; opacity:0.86; font-size:0.9rem;">Total dihitung otomatis sesuai pilihan Anda.</p>
+            <div class="calc-total" id="calcTotalText">Rp 1.600.000</div>
+            <div class="calc-breakdown" id="calcBreakdown"></div>
+            <button type="button" class="btn btn-amber" id="addCustomToCartBtn" style="width:100%;">
+              + Masukkan ke Keranjang &amp; Checkout
+            </button>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Local Order History -->
+    <section class="section" id="riwayat">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Riwayat Booking &amp; Invoice Anda</h2>
+            <p>Pesanan yang sudah Anda checkout tersimpan otomatis di browser ini agar mudah dicek kembali.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="clearOrdersBtn">Hapus Riwayat</button>
+        </div>
+        <div class="orders-list" id="ordersList"></div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Pertanyaan Umum (FAQ)</h2>
+            <p>Informasi penting seputar booking, DP, revisi tema warna, dan pemasangan tim Ami Decoration.</p>
+          </div>
+        </div>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="logo-ad.svg" alt="Logo AD" width="44" height="44" style="border-radius:50%; background:#fff; padding:2px;" />
+        <div>
+          <strong style="color:#ffffff;">Ami Decoration (AD)</strong>
+          <div style="font-size:0.85rem;">Dekorasi Lamaran, Akad, Wedding, Ulang Tahun &amp; Event</div>
+        </div>
+      </div>
+      <div style="font-size:0.86rem;">
+        Siap melayani setiap hari • Booking Online 24 Jam • Kode Promo: <strong>AMIBARU10</strong>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Overlay -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-label="Keranjang Belanja">
+    <div class="drawer-head">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img src="logo-ad.svg" alt="AD" width="30" height="30" />
+        <strong>Keranjang Dekorasi</strong>
+      </div>
+      <button type="button" class="close-btn" id="closeCartBtn" aria-label="Tutup keranjang">✕</button>
+    </div>
+
+    <div class="drawer-body" id="cartItemsBody"></div>
+
+    <div class="drawer-foot">
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="promoInput" class="input" placeholder="Kode promo (AMIBARU10)" style="flex:1; min-width:0;" />
+        <button type="button" class="btn btn-outline btn-sm" id="applyPromoBtn">Terapkan</button>
+      </div>
+      <div id="cartTotalsBox" style="display:grid; gap:6px; font-size:0.9rem; margin-bottom:14px;"></div>
+      <button type="button" class="btn btn-amber" id="proceedCheckoutBtn" style="width:100%;">
+        Lanjut ke Checkout →
+      </button>
+    </div>
+  </aside>
+
+  <!-- Package Detail Modal -->
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="detailTitle">Detail Paket</strong>
+        <button type="button" class="close-btn" id="closeDetailBtn" aria-label="Tutup detail">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="logo-ad.svg" alt="AD" width="30" height="30" />
+          <strong id="checkoutModalTitle">Checkout &amp; Konfirmasi Booking</strong>
+        </div>
+        <button type="button" class="close-btn" id="closeCheckoutBtn" aria-label="Tutup checkout">✕</button>
+      </div>
+      <div class="modal-body" id="checkoutBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Logo Ami Decoration AD">
+  <defs>
+    <clipPath id="ad-circle-clip">
+      <circle cx="100" cy="100" r="92" />
+    </clipPath>
+  </defs>
+  <circle cx="100" cy="100" r="92" fill="#1C5FAD" />
+  <g clip-path="url(#ad-circle-clip)">
+    <!-- Bold rounded-arch A -->
+    <path
+      fill="#FFFFFF"
+      fill-rule="evenodd"
+      d="M 15 148 L 15 92 A 42 40 0 0 1 99 92 L 99 148 L 79 148 L 79 123 L 35 123 L 35 148 Z
+         M 35 105 L 79 105 L 79 92 A 22 21 0 0 0 35 92 Z"
+    />
+    <!-- Bold geometric D -->
+    <path
+      fill="#FFFFFF"
+      fill-rule="evenodd"
+      d="M 106 52 L 146 52 A 48 48 0 0 1 146 148 L 106 148 Z
+         M 126 71 L 126 129 L 145 129 A 29 29 0 0 0 145 71 Z"
+    />
+  </g>
+</svg>
