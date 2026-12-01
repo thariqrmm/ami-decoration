@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Admin ERP &amp; SCM — Ami Decoration (AD)</title>
+  <link rel="icon" type="image/svg+xml" href="logo-ad.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Login Gate -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="logo-ad.svg" alt="Logo AD" />
+        <div>
+          <h1>Admin Portal AD</h1>
+          <p>ERP, SCM &amp; Manajemen Pesanan Ami Decoration</p>
+        </div>
+      </div>
+
+      <div id="loginError" class="alert-err hidden"></div>
+
+      <form id="loginForm" class="form-grid" style="grid-template-columns: 1fr;">
+        <div class="field">
+          <label for="loginUser">Username Admin</label>
+          <input id="loginUser" class="input" autocomplete="username" required placeholder="Masukkan username admin" />
+        </div>
+
+        <div class="field">
+          <label for="loginPass">Kata Sandi</label>
+          <div style="display:flex; gap:8px;">
+            <input id="loginPass" type="password" class="input" autocomplete="current-password" required placeholder="Masukkan kata sandi" />
+            <button type="button" id="togglePassBtn" class="btn btn-outline btn-sm" style="white-space:nowrap;">Lihat</button>
+          </div>
+        </div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:4px;">
+          Masuk ke Portal Admin
+        </button>
+      </form>
+
+      <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:var(--muted);">
+        <span>Akses khusus pengelola AD</span>
+        <a href="index.html" style="color:var(--cobalt); font-weight:700; text-decoration:none;">← Kembali ke Web Pelanggan</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Admin Workspace -->
+  <div id="adminShell" class="admin-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <img src="logo-ad.svg" alt="Logo AD" />
+        <div>
+          <strong>Ami Decoration</strong>
+          <span>Admin ERP &amp; SCM</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Menu Admin">
+        <div class="nav-group-label">Ringkasan</div>
+        <button type="button" class="side-btn active" data-tab="dashboard">📊 Dashboard</button>
+
+        <div class="nav-group-label">Modul ERP</div>
+        <button type="button" class="side-btn" data-tab="erp-sales">💼 Penjualan &amp; Keuangan</button>
+        <button type="button" class="side-btn" data-tab="erp-inventory">📦 Persediaan &amp; Aset</button>
+
+        <div class="nav-group-label">Modul SCM</div>
+        <button type="button" class="side-btn" data-tab="scm-suppliers">🤝 Pemasok (Supplier)</button>
+        <button type="button" class="side-btn" data-tab="scm-procurement">🚚 Pengadaan PO &amp; Gudang</button>
+
+        <div class="nav-group-label">Sinkronisasi CRM</div>
+        <button type="button" class="side-btn" data-tab="crm-orders">🎀 Pesanan &amp; Pelanggan</button>
+
+        <div class="nav-group-label">Sistem</div>
+        <button type="button" class="side-btn" data-tab="settings">🔐 Pengaturan &amp; Backup</button>
+      </nav>
+
+      <div class="side-footer">
+        <a href="index.html" class="btn btn-outline btn-sm" style="width:100%;">Lihat Halaman Publik</a>
+        <button type="button" id="logoutBtn" class="btn btn-amber btn-sm" style="width:100%;">Keluar (Logout)</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h2 id="pageHeading">Dashboard Operasional AD</h2>
+          <span id="sessionInfoText">Sesi Admin aktif</span>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="syncOrdersBtn">↻ Sinkron Pesanan Web</button>
+          <button type="button" class="btn btn-primary btn-sm" id="exportBackupBtn">⬇ Export Data JSON</button>
+        </div>
+      </header>
+
+      <main class="content-wrap">
+        <!-- Tab 1: Dashboard -->
+        <section id="tab-dashboard" class="tab-panel">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card">
+              <div class="card-head">
+                <h3>Arus Kas &amp; Performa Keuangan</h3>
+                <span class="badge badge-info">ERP Keuangan</span>
+              </div>
+              <div id="cashflowChart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Peringatan Stok &amp; Pengadaan</h3>
+                <span class="badge badge-warn">ERP ↔ SCM</span>
+              </div>
+              <div id="alertsPanel"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-head">
+              <h3>Pesanan Terbaru dari Web Pelanggan (CRM)</h3>
+              <button type="button" class="btn btn-outline btn-sm" data-goto="crm-orders">Kelola Semua →</button>
+            </div>
+            <div class="table-wrap" id="recentOrdersPreview"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: ERP Penjualan & Keuangan -->
+        <section id="tab-erp-sales" class="tab-panel hidden">
+          <div class="kpi-grid" id="financeKpis"></div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card">
+              <div class="card-head">
+                <h3>Catat Transaksi Keuangan Manual</h3>
+                <span class="badge badge-info">Pemasukan / Pengeluaran</span>
+              </div>
+              <form id="financeForm" class="form-grid">
+                <div class="field">
+                  <label for="finType">Jenis</label>
+                  <select id="finType" class="input">
+                    <option value="expense">Pengeluaran Operasional</option>
+                    <option value="income">Pemasukan Lain / Pelunasan</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="finCategory">Kategori</label>
+                  <select id="finCategory" class="input">
+                    <option value="Kru & Pemasangan">Kru &amp; Pemasangan</option>
+                    <option value="Transportasi">Transportasi &amp; BBM</option>
+                    <option value="Pembelian Bahan">Pembelian Bahan</option>
+                    <option value="Pelunasan Acara">Pelunasan Acara</option>
+                    <option value="Operasional Lain">Operasional Lain</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="finAmount">Nominal (Rp)</label>
+                  <input id="finAmount" type="number" min="1000" step="1000" class="input" required placeholder="250000" />
+                </div>
+                <div class="field">
+                  <label for="finDate">Tanggal</label>
+                  <input id="finDate" type="date" class="input" required />
+                </div>
+                <div class="field full">
+                  <label for="finNote">Keterangan</label>
+                  <input id="finNote" class="input" required placeholder="Contoh: Fee 2 kru bongkar pasang Lamaran" />
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-primary">Simpan ke Buku Kas ERP</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Ringkasan Buku Kas (Ledger)</h3>
+              </div>
+              <div class="table-wrap" id="ledgerTableWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 3: ERP Persediaan & Aset -->
+        <section id="tab-erp-inventory" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Tambah Item Persediaan / Properti</h3>
+                <span class="badge badge-info">ERP Inventory</span>
+              </div>
+              <form id="inventoryForm" class="form-grid">
+                <div class="field">
+                  <label for="invSku">Kode SKU</label>
+                  <input id="invSku" class="input" required placeholder="AD-BDR-07" />
+                </div>
+                <div class="field">
+                  <label for="invCategory">Kategori</label>
+                  <select id="invCategory" class="input">
+                    <option value="Backdrop">Backdrop &amp; Rangka</option>
+                    <option value="Bunga">Bunga &amp; Foliage</option>
+                    <option value="Furnitur">Kursi &amp; Meja</option>
+                    <option value="Lighting">Lighting &amp; Kabel</option>
+                    <option value="Consumable">Balon &amp; Habis Pakai</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="invName">Nama Barang</label>
+                  <input id="invName" class="input" required placeholder="Contoh: Standing Flower Besi Gold 120cm" />
+                </div>
+                <div class="field">
+                  <label for="invQty">Stok Awal</label>
+                  <input id="invQty" type="number" min="0" class="input" required value="5" />
+                </div>
+                <div class="field">
+                  <label for="invMin">Batas Minimum Alert</label>
+                  <input id="invMin" type="number" min="1" class="input" required value="3" />
+                </div>
+                <div class="field">
+                  <label for="invUnit">Satuan</label>
+                  <input id="invUnit" class="input" required value="unit" />
+                </div>
+                <div class="field">
+                  <label for="invCost">Harga Beli/Nilai (Rp)</label>
+                  <input id="invCost" type="number" min="0" step="1000" class="input" required value="150000" />
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-primary">Tambah ke Gudang ERP</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Daftar Stok &amp; Aset Properti Dekorasi</h3>
+                <input id="invSearch" class="input" style="max-width:220px;" placeholder="Cari SKU / nama barang..." />
+              </div>
+              <div class="table-wrap" id="inventoryTableWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: SCM Pemasok -->
+        <section id="tab-scm-suppliers" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Tambah Pemasok (Supplier) Baru</h3>
+                <span class="badge badge-info">SCM Vendor</span>
+              </div>
+              <form id="supplierForm" class="form-grid">
+                <div class="field full">
+                  <label for="supName">Nama Vendor / Toko</label>
+                  <input id="supName" class="input" required placeholder="Contoh: Florist Segar Nusantara" />
+                </div>
+                <div class="field">
+                  <label for="supCat">Spesialisasi</label>
+                  <select id="supCat" class="input">
+                    <option value="Bunga Segar & Artificial">Bunga Segar &amp; Artificial</option>
+                    <option value="Percetakan Acrylic & Banner">Percetakan Acrylic &amp; Banner</option>
+                    <option value="Rangka Kayu & Besi">Rangka Kayu &amp; Besi</option>
+                    <option value="Balon & Party Supplies">Balon &amp; Party Supplies</option>
+                    <option value="Lighting & Elektrikal">Lighting &amp; Elektrikal</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="supPhone">Kontak WhatsApp</label>
+                  <input id="supPhone" class="input" required placeholder="08xxxxxxxxxx" />
+                </div>
+                <div class="field">
+                  <label for="supLead">Lead Time (Hari)</label>
+                  <input id="supLead" type="number" min="1" max="30" class="input" required value="2" />
+                </div>
+                <div class="field">
+                  <label for="supCity">Kota</label>
+                  <input id="supCity" class="input" required value="Jakarta / Bandung" />
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-primary">Simpan Data Pemasok</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Direktori Pemasok Terdaftar</h3>
+              </div>
+              <div class="table-wrap" id="suppliersTableWrap"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: SCM Pengadaan PO & Gudang -->
+        <section id="tab-scm-procurement" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Buat Purchase Order (PO) ke Pemasok</h3>
+                <span class="badge badge-ok">Auto-Sync ke Stok &amp; Kas ERP</span>
+              </div>
+              <form id="poForm" class="form-grid">
+                <div class="field">
+                  <label for="poSupplier">Pilih Pemasok</label>
+                  <select id="poSupplier" class="input" required></select>
+                </div>
+                <div class="field">
+                  <label for="poItem">Pilih Item Gudang (ERP)</label>
+                  <select id="poItem" class="input" required></select>
+                </div>
+                <div class="field">
+                  <label for="poQty">Jumlah Order</label>
+                  <input id="poQty" type="number" min="1" class="input" required value="5" />
+                </div>
+                <div class="field">
+                  <label for="poUnitCost">Harga Satuan (Rp)</label>
+                  <input id="poUnitCost" type="number" min="1000" step="1000" class="input" required value="100000" />
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-amber">Terbitkan Purchase Order (PO)</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Daftar Pengadaan (Purchase Order)</h3>
+              </div>
+              <div class="table-wrap" id="poTableWrap"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-head">
+              <h3>Logistik Gudang &amp; Jadwal Pengiriman Acara</h3>
+              <span class="badge badge-info">Loading H-1 &amp; Return</span>
+            </div>
+            <div class="table-wrap" id="logisticsTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 6: CRM Sinkron -->
+        <section id="tab-crm-orders" class="tab-panel hidden">
+          <div class="card">
+            <div class="card-head">
+              <h3>Manajemen Pesanan &amp; Pelanggan (Sinkron dari Halaman Publik)</h3>
+              <span class="badge badge-info">CRM Admin Control</span>
+            </div>
+            <div class="table-wrap" id="crmOrdersTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 7: Settings -->
+        <section id="tab-settings" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Ubah Kata Sandi Admin</h3>
+                <span class="badge badge-info">Keamanan SHA-256</span>
+              </div>
+              <form id="passwordChangeForm" class="form-grid" style="grid-template-columns:1fr;">
+                <div class="field">
+                  <label for="oldPass">Kata Sandi Saat Ini</label>
+                  <input id="oldPass" type="password" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="newPass">Kata Sandi Baru (min. 8 karakter)</label>
+                  <input id="newPass" type="password" minlength="8" class="input" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Perbarui Kata Sandi</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Cadangan Data &amp; Reset</h3>
+              </div>
+              <p style="margin-top:0; color:var(--muted); font-size:0.9rem;">
+                Semua data ERP, SCM, dan CRM disimpan di browser ini (<code>localStorage</code>). Unduh cadangan JSON secara berkala jika berpindah perangkat.
+              </p>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="exportBackupBtn2">Unduh Backup JSON</button>
+                <label class="btn btn-outline" style="cursor:pointer;">
+                  Impor Backup JSON
+                  <input type="file" id="importBackupInput" accept="application/json" hidden />
+                </label>
+                <button type="button" class="btn btn-danger" id="resetDemoBtn">Reset Data Awal ERP/SCM</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="admin.js"></script>
+</body>
+</html>

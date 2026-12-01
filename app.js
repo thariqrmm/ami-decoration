@@ -699,7 +699,8 @@ function handleCheckoutSubmit(e) {
     subtotal,
     discount,
     total,
-    dueNow
+    dueNow,
+    status: "Menunggu Konfirmasi DP"
   };
 
   orders.unshift(order);
@@ -792,7 +793,7 @@ function renderOrders() {
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong>${order.invoice}</strong>
-            <span class="status-pill">${order.payScheme}</span>
+            <span class="status-pill">${order.status || order.payScheme}</span>
           </div>
           <div style="font-size:0.9rem; margin-top:4px;">
             ${order.customerName} • Acara: <strong>${order.eventDate}</strong> • Tema: ${order.eventTheme}
