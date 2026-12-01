@@ -6,8 +6,8 @@ const STORAGE_KEYS = {
   session: "ami_decoration_admin_session_v1"
 };
 
-const DEFAULT_USER = "admin";
-const DEFAULT_PASS_HASH = "1492164315e4fd78a1b97ecf90c73e3aecec9fbcdaf76bf2ea1411d9a5098eda";
+const DEFAULT_USER = "masamba25";
+const DEFAULT_PASS_HASH = "1122";
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
 const DEFAULT_ERP = {
