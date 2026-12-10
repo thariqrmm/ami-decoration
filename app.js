@@ -499,6 +499,7 @@ function openDetailModal(pkgId) {
     const themeChoice = el("detailThemeSelect").value;
     addToCart(null, {
       id: pkg.id + "-" + Date.now(),
+      pkgId: pkg.id,
       name: pkg.name,
       category: pkg.category,
       price: pkg.price,
@@ -513,6 +514,7 @@ function openDetailModal(pkgId) {
     const themeChoice = el("detailThemeSelect").value;
     addToCart(null, {
       id: pkg.id + "-" + Date.now(),
+      pkgId: pkg.id,
       name: pkg.name,
       category: pkg.category,
       price: pkg.price,
@@ -918,4 +920,11 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   selectStep(0);
+
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_ORDERS) {
+      orders = loadJson(STORAGE_ORDERS, []);
+      renderOrders();
+    }
+  });
 });

@@ -124,12 +124,22 @@
             </div>
           </div>
 
-          <div class="card" style="margin-top:18px;">
-            <div class="card-head">
-              <h3>Pesanan Terbaru dari Web Pelanggan (CRM)</h3>
-              <button type="button" class="btn btn-outline btn-sm" data-goto="crm-orders">Kelola Semua →</button>
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card">
+              <div class="card-head">
+                <h3>Pesanan Terbaru dari Web Pelanggan (CRM)</h3>
+                <button type="button" class="btn btn-outline btn-sm" data-goto="crm-orders">Kelola Semua →</button>
+              </div>
+              <div class="table-wrap" id="recentOrdersPreview"></div>
             </div>
-            <div class="table-wrap" id="recentOrdersPreview"></div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Log Transaksi Otomatis (ERP ↔ SCM ↔ CRM)</h3>
+                <span class="badge badge-ok">Sinkron Real-Time</span>
+              </div>
+              <div id="syncLogPanel" style="max-height:290px; overflow-y:auto;"></div>
+            </div>
           </div>
         </section>
 
@@ -347,10 +357,77 @@
 
         <!-- Tab 6: CRM Sinkron -->
         <section id="tab-crm-orders" class="tab-panel hidden">
-          <div class="card">
+          <div class="kpi-grid" id="crmKpis"></div>
+
+          <div class="grid-2" style="margin-top:18px;">
+            <div class="card">
+              <div class="card-head">
+                <h3>Catat Pesanan / Layanan Baru (Admin)</h3>
+                <span class="badge badge-ok">Auto-Sync ke ERP &amp; SCM</span>
+              </div>
+              <form id="adminOrderForm" class="form-grid">
+                <div class="field">
+                  <label for="crmCustName">Nama Pelanggan</label>
+                  <input id="crmCustName" class="input" required placeholder="Contoh: Nadia &amp; Fajar" />
+                </div>
+                <div class="field">
+                  <label for="crmCustPhone">Nomor WhatsApp</label>
+                  <input id="crmCustPhone" class="input" required placeholder="08xxxxxxxxxx" />
+                </div>
+                <div class="field">
+                  <label for="crmPkg">Pilih Paket Layanan</label>
+                  <select id="crmPkg" class="input" required>
+                    <option value="pkg-lamaran-royal" data-price="1450000" data-name="Paket Lamaran AD Signature">Paket Lamaran AD Signature (Rp 1.450.000)</option>
+                    <option value="pkg-wedding-akad" data-price="3250000" data-name="Paket Akad &amp; Pelaminan Intimate">Paket Akad &amp; Pelaminan Intimate (Rp 3.250.000)</option>
+                    <option value="pkg-birthday-fun" data-price="1150000" data-name="Paket Birthday &amp; Sweet 17 Pop">Paket Birthday &amp; Sweet 17 Pop (Rp 1.150.000)</option>
+                    <option value="pkg-aqiqah-serene" data-price="1350000" data-name="Paket Aqiqah &amp; Tasyakuran">Paket Aqiqah &amp; Tasyakuran (Rp 1.350.000)</option>
+                    <option value="pkg-wedding-grand" data-price="5800000" data-name="Paket Wedding Grand AD Hall">Paket Wedding Grand AD Hall (Rp 5.800.000)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="crmEventDate">Tanggal Acara</label>
+                  <input id="crmEventDate" type="date" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="crmTheme">Tema Warna</label>
+                  <select id="crmTheme" class="input">
+                    <option value="Royal Blue &amp; Gold">Royal Blue &amp; Gold</option>
+                    <option value="Sage Garden">Sage Garden</option>
+                    <option value="Pastel Romantic">Pastel Romantic</option>
+                    <option value="Modern Classic">Modern Classic</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="crmStatus">Status Awal</label>
+                  <select id="crmStatus" class="input">
+                    <option value="DP Terkonfirmasi">DP Terkonfirmasi (30% masuk ERP)</option>
+                    <option value="Lunas">Lunas (100% masuk ERP)</option>
+                    <option value="Menunggu Konfirmasi DP">Menunggu Konfirmasi DP</option>
+                  </select>
+                </div>
+                <div class="field full">
+                  <label for="crmAddress">Lokasi / Venue Acara</label>
+                  <input id="crmAddress" class="input" required placeholder="Alamat atau nama gedung acara" />
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-amber">Simpan Pesanan &amp; Sinkronkan Modul</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Direktori Pelanggan &amp; Riwayat Layanan</h3>
+                <span class="badge badge-info">CRM Pelanggan</span>
+              </div>
+              <div class="table-wrap" id="crmCustomersTableWrap"></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
             <div class="card-head">
-              <h3>Manajemen Pesanan &amp; Pelanggan (Sinkron dari Halaman Publik)</h3>
-              <span class="badge badge-info">CRM Admin Control</span>
+              <h3>Manajemen Pesanan &amp; Sinkronisasi Status (CRM ↔ ERP ↔ SCM)</h3>
+              <span class="badge badge-info">Ubah status otomatis perbarui Kas, Stok &amp; Logistik</span>
             </div>
             <div class="table-wrap" id="crmOrdersTableWrap"></div>
           </div>

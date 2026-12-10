@@ -10,20 +10,63 @@ const DEFAULT_USER = "masamba25";
 const DEFAULT_PASS_HASH = "b3282a2f2a28757b3a18ab833de16a9c54518c0b0cf493e3f0a7cf09386f326a";
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
+/* Mapping paket CRM ke kebutuhan persediaan ERP (Bill of Materials) */
+const PACKAGE_BOM = {
+  "pkg-lamaran-royal": [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-FLW-01", qty: 1 },
+    { sku: "AD-FRN-01", qty: 2 },
+    { sku: "AD-LGT-01", qty: 2 }
+  ],
+  "pkg-wedding-akad": [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-FLW-01", qty: 2 },
+    { sku: "AD-FRN-01", qty: 6 },
+    { sku: "AD-LGT-01", qty: 2 }
+  ],
+  "pkg-birthday-fun": [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-BLN-01", qty: 1 },
+    { sku: "AD-LGT-01", qty: 1 }
+  ],
+  "pkg-aqiqah-serene": [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-FLW-01", qty: 1 },
+    { sku: "AD-LGT-01", qty: 2 }
+  ],
+  "pkg-wedding-grand": [
+    { sku: "AD-BDR-02", qty: 1 },
+    { sku: "AD-FLW-01", qty: 3 },
+    { sku: "AD-FRN-01", qty: 8 },
+    { sku: "AD-LGT-01", qty: 4 }
+  ],
+  "addon-photobooth": [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-FLW-01", qty: 1 },
+    { sku: "AD-LGT-01", qty: 1 }
+  ],
+  default: [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-FLW-01", qty: 1 },
+    { sku: "AD-LGT-01", qty: 2 }
+  ]
+};
+
 const DEFAULT_ERP = {
   inventory: [
-    { id: "inv-1", sku: "AD-BDR-01", name: "Backdrop Arch Modular 3m (Biru/Putih)", category: "Backdrop", qty: 4, min: 2, unit: "set", cost: 1850000 },
-    { id: "inv-2", sku: "AD-BDR-02", name: "Backdrop Pelaminan 6m + Panggung", category: "Backdrop", qty: 2, min: 1, unit: "set", cost: 4500000 },
-    { id: "inv-3", sku: "AD-FLW-01", name: "Set Bunga Artificial Premium (Putih/Gold)", category: "Bunga", qty: 8, min: 3, unit: "paket", cost: 420000 },
-    { id: "inv-4", sku: "AD-FRN-01", name: "Kursi Tiffany Gold + Bantalan", category: "Furnitur", qty: 18, min: 10, unit: "unit", cost: 260000 },
-    { id: "inv-5", sku: "AD-LGT-01", name: "Lampu Sorot Warm White LED 50W", category: "Lighting", qty: 10, min: 4, unit: "unit", cost: 190000 },
-    { id: "inv-6", sku: "AD-BLN-01", name: "Paket Balon Organik Pastel & Cobalt", category: "Consumable", qty: 2, min: 4, unit: "pak", cost: 95000 }
+    { id: "inv-1", sku: "AD-BDR-01", name: "Backdrop Arch Modular 3m (Biru/Putih)", category: "Backdrop", qty: 4, inUse: 0, min: 2, unit: "set", cost: 1850000 },
+    { id: "inv-2", sku: "AD-BDR-02", name: "Backdrop Pelaminan 6m + Panggung", category: "Backdrop", qty: 2, inUse: 0, min: 1, unit: "set", cost: 4500000 },
+    { id: "inv-3", sku: "AD-FLW-01", name: "Set Bunga Artificial Premium (Putih/Gold)", category: "Bunga", qty: 8, inUse: 0, min: 3, unit: "paket", cost: 420000 },
+    { id: "inv-4", sku: "AD-FRN-01", name: "Kursi Tiffany Gold + Bantalan", category: "Furnitur", qty: 18, inUse: 0, min: 10, unit: "unit", cost: 260000 },
+    { id: "inv-5", sku: "AD-LGT-01", name: "Lampu Sorot Warm White LED 50W", category: "Lighting", qty: 10, inUse: 0, min: 4, unit: "unit", cost: 190000 },
+    { id: "inv-6", sku: "AD-BLN-01", name: "Paket Balon Organik Pastel & Cobalt", category: "Consumable", qty: 2, inUse: 0, min: 4, unit: "pak", cost: 95000 }
   ],
   ledger: [
     { id: "tx-1", date: "2026-11-28", type: "income", category: "Pelunasan Acara", note: "Pelunasan Lamaran Bpk. Hendra", amount: 1450000 },
     { id: "tx-2", date: "2026-11-29", type: "expense", category: "Kru & Pemasangan", note: "Fee 3 kru pemasangan & bongkar", amount: 450000 },
     { id: "tx-3", date: "2026-11-30", type: "expense", category: "Transportasi", note: "Sewa pickup & BBM pengiriman", amount: 180000 }
-  ]
+  ],
+  syncLog: []
 };
 
 const DEFAULT_SCM = {
@@ -38,13 +81,31 @@ const DEFAULT_SCM = {
   logistics: {}
 };
 
-let erpState = loadJson(STORAGE_KEYS.erp, structuredClone(DEFAULT_ERP));
-let scmState = loadJson(STORAGE_KEYS.scm, structuredClone(DEFAULT_SCM));
+let erpState = normalizeErp(loadJson(STORAGE_KEYS.erp, structuredClone(DEFAULT_ERP)));
+let scmState = normalizeScm(loadJson(STORAGE_KEYS.scm, structuredClone(DEFAULT_SCM)));
 let ordersState = loadJson(STORAGE_KEYS.orders, []);
 let failedAttempts = 0;
 let lockUntil = 0;
 
 const el = (id) => document.getElementById(id);
+
+function normalizeErp(raw) {
+  const data = raw && typeof raw === "object" ? raw : structuredClone(DEFAULT_ERP);
+  data.inventory = Array.isArray(data.inventory)
+    ? data.inventory.map((i) => ({ ...i, inUse: Number(i.inUse) || 0 }))
+    : structuredClone(DEFAULT_ERP.inventory);
+  data.ledger = Array.isArray(data.ledger) ? data.ledger : structuredClone(DEFAULT_ERP.ledger);
+  data.syncLog = Array.isArray(data.syncLog) ? data.syncLog : [];
+  return data;
+}
+
+function normalizeScm(raw) {
+  const data = raw && typeof raw === "object" ? raw : structuredClone(DEFAULT_SCM);
+  data.suppliers = Array.isArray(data.suppliers) ? data.suppliers : structuredClone(DEFAULT_SCM.suppliers);
+  data.purchaseOrders = Array.isArray(data.purchaseOrders) ? data.purchaseOrders : [];
+  data.logistics = data.logistics && typeof data.logistics === "object" ? data.logistics : {};
+  return data;
+}
 
 function loadJson(key, fallback) {
   try {
@@ -79,7 +140,19 @@ function showToast(msg) {
   toast.textContent = msg;
   toast.classList.add("show");
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => toast.classList.remove("show"), 2600);
+  showToast._t = setTimeout(() => toast.classList.remove("show"), 2800);
+}
+
+function recordSync(flow, message) {
+  erpState.syncLog.unshift({
+    id: "sync-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+    time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+    flow,
+    message
+  });
+  if (erpState.syncLog.length > 30) {
+    erpState.syncLog = erpState.syncLog.slice(0, 30);
+  }
 }
 
 /* Auth & Security */
@@ -93,14 +166,10 @@ async function sha256Hex(text) {
 
 function getActiveHash() {
   const storedHash = localStorage.getItem(STORAGE_KEYS.authHash);
-
-  // Migrasi otomatis dari versi lama yang menyimpan password default
-  // sebagai teks biasa ("1122"), bukan SHA-256.
   if (storedHash === "1122") {
     localStorage.setItem(STORAGE_KEYS.authHash, DEFAULT_PASS_HASH);
     return DEFAULT_PASS_HASH;
   }
-
   return storedHash || DEFAULT_PASS_HASH;
 }
 
@@ -130,6 +199,7 @@ function updateAuthUI() {
   el("adminShell").classList.toggle("hidden", !authed);
   if (authed) {
     ordersState = loadJson(STORAGE_KEYS.orders, []);
+    reconcileAllOrders(false);
     renderAll();
   }
 }
@@ -169,24 +239,217 @@ async function handleLogin(e) {
   }
 }
 
-/* Computed Metrics */
-function computeMetrics() {
-  const orderRevenue = ordersState.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-  const orderCashIn = ordersState.reduce((sum, o) => {
-    if (o.status === "Lunas" || o.status === "Selesai") return sum + (Number(o.total) || 0);
-    return sum + (Number(o.dueNow) || 0);
-  }, 0);
+/* =========================================================
+   CROSS-MODULE INTEGRATION ENGINE (CRM <-> ERP <-> SCM)
+   ========================================================= */
+function getOrderBomNeeds(order) {
+  const needs = {};
+  const items = Array.isArray(order.items) ? order.items : [];
+  items.forEach((line) => {
+    const qtyMult = Math.max(1, Number(line.qty) || 1);
+    const key = line.pkgId || line.id || "default";
+    const matchedKey = PACKAGE_BOM[key]
+      ? key
+      : Object.keys(PACKAGE_BOM).find((k) => key.startsWith(k)) || "default";
+    PACKAGE_BOM[matchedKey].forEach((b) => {
+      needs[b.sku] = (needs[b.sku] || 0) + b.qty * qtyMult;
+    });
+    if (
+      matchedKey === "default" &&
+      `${line.name || ""} ${line.note || ""}`.toLowerCase().includes("balon")
+    ) {
+      needs["AD-BLN-01"] = (needs["AD-BLN-01"] || 0) + qtyMult;
+    }
+  });
+  return needs;
+}
 
-  const manualIncome = erpState.ledger
+function allocateOrderStock(order) {
+  if (order.stockAllocated) return [];
+  const needs = getOrderBomNeeds(order);
+  const allocated = [];
+  const shortages = [];
+
+  Object.entries(needs).forEach(([sku, reqQty]) => {
+    const item = erpState.inventory.find((i) => i.sku === sku);
+    if (!item) return;
+    const available = Number(item.qty) || 0;
+    const take = Math.min(available, reqQty);
+    if (available < reqQty) {
+      shortages.push(`${item.name} (butuh ${reqQty}, tersedia ${available})`);
+    }
+    if (take > 0) {
+      item.qty = available - take;
+      const reusable = item.category !== "Consumable";
+      if (reusable) {
+        item.inUse = (Number(item.inUse) || 0) + take;
+      }
+      allocated.push({ id: item.id, sku: item.sku, name: item.name, qty: take, reusable });
+    }
+  });
+
+  order.stockAllocated = true;
+  order.stockReturned = false;
+  order.allocatedItems = allocated;
+  return shortages;
+}
+
+function returnOrderStock(order, includeConsumables = false) {
+  if (!order.stockAllocated || order.stockReturned) return 0;
+  let returnedCount = 0;
+  (order.allocatedItems || []).forEach((alloc) => {
+    if (!alloc.reusable && !includeConsumables) return;
+    const item = erpState.inventory.find((i) => i.id === alloc.id || i.sku === alloc.sku);
+    if (!item) return;
+    item.qty = (Number(item.qty) || 0) + Number(alloc.qty);
+    if (alloc.reusable) {
+      item.inUse = Math.max(0, (Number(item.inUse) || 0) - Number(alloc.qty));
+    }
+    returnedCount += Number(alloc.qty);
+  });
+  order.stockReturned = true;
+  if (includeConsumables) {
+    order.stockAllocated = false;
+    order.allocatedItems = [];
+  }
+  return returnedCount;
+}
+
+function upsertLedgerEntry(entry) {
+  const idx = erpState.ledger.findIndex((t) => t.id === entry.id);
+  if (idx >= 0) {
+    erpState.ledger[idx] = { ...erpState.ledger[idx], ...entry };
+  } else {
+    erpState.ledger.unshift(entry);
+  }
+}
+
+function removeOrderLedgerEntries(invoice) {
+  erpState.ledger = erpState.ledger.filter(
+    (t) => t.id !== `tx-crm-dp-${invoice}` && t.id !== `tx-crm-lunas-${invoice}`
+  );
+}
+
+function syncOrderFinance(order) {
+  const st = order.status || "Menunggu Konfirmasi DP";
+  const today = new Date().toISOString().slice(0, 10);
+  const dpAmount = Math.min(Number(order.total) || 0, Number(order.dueNow) || 0);
+  const remAmount = Math.max(0, (Number(order.total) || 0) - dpAmount);
+
+  if (st === "Menunggu Konfirmasi DP" || st === "Dibatalkan") {
+    removeOrderLedgerEntries(order.invoice);
+    return;
+  }
+
+  if (dpAmount > 0) {
+    upsertLedgerEntry({
+      id: `tx-crm-dp-${order.invoice}`,
+      date: today,
+      type: "income",
+      category: dpAmount >= order.total ? "Pelunasan Acara (CRM)" : "DP Acara (CRM)",
+      note: `${order.invoice} — ${order.customerName} (${order.payMethod || "Transfer"})`,
+      amount: dpAmount,
+      sourceOrder: order.invoice
+    });
+  }
+
+  if ((st === "Lunas" || st === "Selesai") && remAmount > 0) {
+    upsertLedgerEntry({
+      id: `tx-crm-lunas-${order.invoice}`,
+      date: today,
+      type: "income",
+      category: "Pelunasan Acara (CRM)",
+      note: `Pelunasan ${order.invoice} — ${order.customerName}`,
+      amount: remAmount,
+      sourceOrder: order.invoice
+    });
+  } else {
+    erpState.ledger = erpState.ledger.filter((t) => t.id !== `tx-crm-lunas-${order.invoice}`);
+  }
+}
+
+function syncOrderAcrossModules(order, options = { notifySyncLog: true }) {
+  const st = order.status || "Menunggu Konfirmasi DP";
+
+  // 1. Pastikan logistik SCM terdaftar untuk setiap pesanan CRM
+  if (!scmState.logistics[order.invoice]) {
+    scmState.logistics[order.invoice] = "Persiapan Gudang";
+    if (options.notifySyncLog) {
+      recordSync("CRM ➔ SCM", `Jadwal logistik gudang dibuat untuk ${order.invoice} (${order.customerName}).`);
+    }
+  }
+
+  // 2. Sinkronisasi ERP Keuangan
+  syncOrderFinance(order);
+
+  // 3. Sinkronisasi ERP Persediaan & SCM Logistik sesuai status
+  if (st === "DP Terkonfirmasi" || st === "Terjadwal Pasang" || st === "Lunas") {
+    const shortages = allocateOrderStock(order);
+    if (st === "Terjadwal Pasang" && scmState.logistics[order.invoice] === "Persiapan Gudang") {
+      scmState.logistics[order.invoice] = "Loading H-1";
+    }
+    if (options.notifySyncLog) {
+      recordSync(
+        "CRM ➔ ERP & SCM",
+        `${order.invoice} (${st}): kas diperbarui & stok gudang dialokasikan.${shortages.length ? " Perlu restock: " + shortages.join(", ") : ""}`
+      );
+    }
+  } else if (st === "Selesai") {
+    allocateOrderStock(order);
+    const ret = returnOrderStock(order, false);
+    scmState.logistics[order.invoice] = "Sudah Return ke Gudang";
+    if (options.notifySyncLog) {
+      recordSync("CRM ➔ ERP & SCM", `${order.invoice} selesai: pelunasan dicatat & ${ret} properti reusable kembali ke gudang.`);
+    }
+  } else if (st === "Dibatalkan") {
+    const rel = returnOrderStock(order, true);
+    scmState.logistics[order.invoice] = "Dibatalkan";
+    if (options.notifySyncLog) {
+      recordSync("CRM ➔ ERP & SCM", `${order.invoice} dibatalkan: transaksi kas dihapus & ${rel} stok dilepas kembali.`);
+    }
+  }
+}
+
+function reconcileAllOrders(logNew = false) {
+  let changed = false;
+  ordersState.forEach((o) => {
+    if (!o.status) {
+      o.status = "Menunggu Konfirmasi DP";
+      changed = true;
+    }
+    if (!scmState.logistics[o.invoice]) {
+      scmState.logistics[o.invoice] = "Persiapan Gudang";
+      if (logNew) {
+        recordSync("CRM ➔ SCM", `Pesanan web baru ${o.invoice} (${o.customerName}) masuk ke antrean logistik gudang.`);
+      }
+      changed = true;
+    }
+    syncOrderFinance(o);
+  });
+  if (changed) saveAll();
+}
+
+/* Computed Metrics */
+function getOrderPaidAmount(order) {
+  const st = order.status || "Menunggu Konfirmasi DP";
+  if (st === "Dibatalkan" || st === "Menunggu Konfirmasi DP") return 0;
+  if (st === "Lunas" || st === "Selesai") return Number(order.total) || 0;
+  return Math.min(Number(order.total) || 0, Number(order.dueNow) || 0);
+}
+
+function computeMetrics() {
+  const activeOrders = ordersState.filter((o) => o.status !== "Dibatalkan");
+  const orderRevenue = activeOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+  const orderCashIn = activeOrders.reduce((sum, o) => sum + getOrderPaidAmount(o), 0);
+  const receivables = Math.max(0, orderRevenue - orderCashIn);
+
+  const totalCashIn = erpState.ledger
     .filter((t) => t.type === "income")
     .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
   const totalExpense = erpState.ledger
     .filter((t) => t.type === "expense")
     .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-
-  const totalCashIn = orderCashIn + manualIncome;
   const netProfit = totalCashIn - totalExpense;
-  const receivables = Math.max(0, orderRevenue - orderCashIn);
 
   const lowStockItems = erpState.inventory.filter((item) => Number(item.qty) <= Number(item.min));
   const activePOs = scmState.purchaseOrders.filter((po) => po.status !== "Diterima");
@@ -194,7 +457,6 @@ function computeMetrics() {
   return {
     orderRevenue,
     orderCashIn,
-    manualIncome,
     totalCashIn,
     totalExpense,
     netProfit,
@@ -211,7 +473,7 @@ const TAB_TITLES = {
   "erp-inventory": "ERP — Persediaan & Aset Gudang",
   "scm-suppliers": "SCM — Direktori Pemasok (Supplier)",
   "scm-procurement": "SCM — Pengadaan (PO) & Logistik Acara",
-  "crm-orders": "CRM — Sinkronisasi Pelanggan & Pesanan",
+  "crm-orders": "CRM — Pelanggan, Pesanan & Layanan",
   settings: "Pengaturan Keamanan & Cadangan Data"
 };
 
@@ -233,10 +495,10 @@ function renderDashboard() {
     <div class="kpi-card">
       <small>Total Nilai Penjualan (CRM)</small>
       <strong>${formatRp(m.orderRevenue)}</strong>
-      <div class="kpi-sub">${ordersState.length} pesanan masuk dari web</div>
+      <div class="kpi-sub">${ordersState.length} pesanan tercatat</div>
     </div>
     <div class="kpi-card">
-      <small>Kas Masuk &amp; DP Diterima</small>
+      <small>Kas Masuk (CRM + Buku Kas)</small>
       <strong>${formatRp(m.totalCashIn)}</strong>
       <div class="kpi-sub">Piutang berjalan: ${formatRp(m.receivables)}</div>
     </div>
@@ -248,7 +510,7 @@ function renderDashboard() {
     <div class="kpi-card">
       <small>Stok Kritis &amp; PO Aktif</small>
       <strong>${m.lowStockItems.length} Stok / ${m.activePOs.length} PO</strong>
-      <div class="kpi-sub">Item di bawah batas minimum</div>
+      <div class="kpi-sub">Integrasi ERP ↔ SCM aktif</div>
     </div>
   `;
 
@@ -273,13 +535,16 @@ function renderDashboard() {
 
   const alertItems = [
     ...m.lowStockItems.map(
-      (i) => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
-        <span><strong>${escapeHtml(i.name)}</strong> (${escapeHtml(i.sku)})</span>
-        <span class="badge badge-bad">Sisa ${i.qty} ${escapeHtml(i.unit)} (Min ${i.min})</span>
+      (i) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); flex-wrap:wrap;">
+        <div>
+          <strong>${escapeHtml(i.name)}</strong> (${escapeHtml(i.sku)})
+          <div><span class="badge badge-bad">Sisa ${i.qty} ${escapeHtml(i.unit)} (Min ${i.min})</span></div>
+        </div>
+        <button type="button" class="btn btn-amber btn-sm" onclick="createAutoRestockPO('${escapeHtml(i.id)}')">+ Restock PO</button>
       </div>`
     ),
     ...m.activePOs.map(
-      (po) => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border);">
+      (po) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border);">
         <span>PO <strong>${escapeHtml(po.id)}</strong> — ${escapeHtml(po.itemName)} (${po.qty})</span>
         <span class="badge badge-warn">${escapeHtml(po.status)}</span>
       </div>`
@@ -291,17 +556,32 @@ function renderDashboard() {
     : `<p style="color:var(--muted); margin:0;">Semua stok gudang aman dan tidak ada PO tertunda.</p>`;
 
   renderOrdersTable("recentOrdersPreview", ordersState.slice(0, 5), true);
+
+  el("syncLogPanel").innerHTML = erpState.syncLog.length
+    ? erpState.syncLog
+        .slice(0, 12)
+        .map(
+          (log) => `<div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:0.84rem;">
+            <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:2px;">
+              <span class="badge badge-info">${escapeHtml(log.flow)}</span>
+              <span style="color:var(--muted); font-size:0.76rem;">${escapeHtml(log.time)}</span>
+            </div>
+            <div>${escapeHtml(log.message)}</div>
+          </div>`
+        )
+        .join("")
+    : `<p style="color:var(--muted); margin:0;">Belum ada aktivitas sinkronisasi. Coba ubah status pesanan CRM, buat PO SCM, atau terima barang untuk melihat pembaruan otomatis antar modul.</p>`;
 }
 
 function renderFinance() {
   const m = computeMetrics();
   el("financeKpis").innerHTML = `
     <div class="kpi-card">
-      <small>Omzet Booking Pelanggan</small>
+      <small>Omzet Pesanan Aktif (CRM)</small>
       <strong>${formatRp(m.orderRevenue)}</strong>
     </div>
     <div class="kpi-card">
-      <small>Total Pemasukan Kas</small>
+      <small>Total Kas Masuk (ERP Ledger)</small>
       <strong style="color:var(--success);">${formatRp(m.totalCashIn)}</strong>
     </div>
     <div class="kpi-card">
@@ -328,7 +608,13 @@ function renderFinance() {
                 <td style="font-weight:700; color:${tx.type === "income" ? "var(--success)" : "var(--danger)"};">
                   ${tx.type === "income" ? "+" : "-"} ${formatRp(tx.amount)}
                 </td>
-                <td><button type="button" class="btn btn-danger btn-sm" onclick="deleteLedgerTx('${escapeHtml(tx.id)}')">Hapus</button></td>
+                <td>
+                  ${
+                    tx.sourceOrder
+                      ? `<span class="badge badge-info">Auto CRM</span>`
+                      : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteLedgerTx('${escapeHtml(tx.id)}')">Hapus</button>`
+                  }
+                </td>
               </tr>`
             )
             .join("")}
@@ -345,22 +631,21 @@ function renderInventory() {
 
   el("inventoryTableWrap").innerHTML = list.length
     ? `<table>
-        <thead><tr><th>SKU</th><th>Barang</th><th>Kategori</th><th>Stok</th><th>Nilai</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>SKU</th><th>Barang</th><th>Tersedia</th><th>Dipakai Acara</th><th>Nilai</th><th>Aksi</th></tr></thead>
         <tbody>
           ${list
             .map((item) => {
               const low = Number(item.qty) <= Number(item.min);
               return `<tr>
-                <td><strong>${escapeHtml(item.sku)}</strong></td>
+                <td><strong>${escapeHtml(item.sku)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(item.category)}</div></td>
                 <td>${escapeHtml(item.name)}</td>
-                <td>${escapeHtml(item.category)}</td>
-                <td>
-                  <span class="badge ${low ? "badge-bad" : "badge-ok"}">${item.qty} ${escapeHtml(item.unit)}</span>
-                </td>
+                <td><span class="badge ${low ? "badge-bad" : "badge-ok"}">${item.qty} ${escapeHtml(item.unit)}</span></td>
+                <td><span class="badge badge-info">${item.inUse || 0} ${escapeHtml(item.unit)}</span></td>
                 <td>${formatRp(item.cost)}</td>
                 <td style="white-space:nowrap;">
                   <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${escapeHtml(item.id)}', -1)">-</button>
                   <button type="button" class="btn btn-outline btn-sm" onclick="adjustStock('${escapeHtml(item.id)}', 1)">+</button>
+                  ${low ? `<button type="button" class="btn btn-amber btn-sm" onclick="createAutoRestockPO('${escapeHtml(item.id)}')" title="Buat PO ke SCM">PO</button>` : ""}
                   <button type="button" class="btn btn-danger btn-sm" onclick="deleteInventory('${escapeHtml(item.id)}')">✕</button>
                 </td>
               </tr>`;
@@ -370,7 +655,6 @@ function renderInventory() {
       </table>`
     : `<p style="color:var(--muted);">Item tidak ditemukan.</p>`;
 
-  // Sync PO item dropdown
   el("poItem").innerHTML = erpState.inventory
     .map((i) => `<option value="${escapeHtml(i.id)}" data-cost="${i.cost}">${escapeHtml(i.sku)} — ${escapeHtml(i.name)}</option>`)
     .join("");
@@ -432,18 +716,24 @@ function renderProcurementAndLogistics() {
 
   el("logisticsTableWrap").innerHTML = ordersState.length
     ? `<table>
-        <thead><tr><th>Invoice</th><th>Acara &amp; Pelanggan</th><th>Tanggal Acara</th><th>Status Logistik Gudang</th></tr></thead>
+        <thead><tr><th>Invoice</th><th>Acara &amp; Pelanggan</th><th>Tanggal Acara</th><th>Stok ERP</th><th>Status Logistik Gudang</th></tr></thead>
         <tbody>
           ${ordersState
             .map((o) => {
               const logStatus = scmState.logistics[o.invoice] || "Persiapan Gudang";
+              const stockInfo = o.stockReturned
+                ? `<span class="badge badge-ok">Sudah Return</span>`
+                : o.stockAllocated
+                ? `<span class="badge badge-warn">Dialokasikan</span>`
+                : `<span class="badge badge-info">Belum Dialokasi</span>`;
               return `<tr>
                 <td><strong>${escapeHtml(o.invoice)}</strong></td>
                 <td>${escapeHtml(o.customerName)} — ${escapeHtml(o.eventAddress)}</td>
                 <td>${escapeHtml(o.eventDate)}</td>
+                <td>${stockInfo}</td>
                 <td>
                   <select class="input" style="max-width:220px;" onchange="updateLogistics('${escapeHtml(o.invoice)}', this.value)">
-                    ${["Persiapan Gudang", "Loading H-1", "Terpasang di Lokasi", "Sudah Return ke Gudang"]
+                    ${["Persiapan Gudang", "Loading H-1", "Terpasang di Lokasi", "Sudah Return ke Gudang", "Dibatalkan"]
                       .map((opt) => `<option value="${opt}" ${logStatus === opt ? "selected" : ""}>${opt}</option>`)
                       .join("")}
                   </select>
@@ -456,10 +746,62 @@ function renderProcurementAndLogistics() {
     : `<p style="color:var(--muted);">Belum ada jadwal acara dari pelanggan untuk diproses logistik.</p>`;
 }
 
+function renderCrmDirectory() {
+  const customerMap = {};
+  ordersState.forEach((o) => {
+    const key = (o.customerPhone || o.customerName || "unknown").trim();
+    if (!customerMap[key]) {
+      customerMap[key] = {
+        name: o.customerName,
+        phone: o.customerPhone,
+        ordersCount: 0,
+        totalSpent: 0,
+        lastEvent: o.eventDate,
+        lastStatus: o.status || "Menunggu Konfirmasi DP"
+      };
+    }
+    customerMap[key].ordersCount += 1;
+    if (o.status !== "Dibatalkan") {
+      customerMap[key].totalSpent += Number(o.total) || 0;
+    }
+  });
+
+  const customers = Object.values(customerMap);
+  const repeatCount = customers.filter((c) => c.ordersCount > 1).length;
+  const activeCount = ordersState.filter((o) => o.status !== "Selesai" && o.status !== "Dibatalkan").length;
+  const doneCount = ordersState.filter((o) => o.status === "Selesai").length;
+
+  el("crmKpis").innerHTML = `
+    <div class="kpi-card"><small>Total Pelanggan Unik</small><strong>${customers.length}</strong></div>
+    <div class="kpi-card"><small>Pelanggan Repeat Order</small><strong>${repeatCount}</strong></div>
+    <div class="kpi-card"><small>Pesanan Berjalan</small><strong>${activeCount}</strong></div>
+    <div class="kpi-card"><small>Layanan Selesai</small><strong style="color:var(--success);">${doneCount}</strong></div>
+  `;
+
+  el("crmCustomersTableWrap").innerHTML = customers.length
+    ? `<table>
+        <thead><tr><th>Pelanggan</th><th>WhatsApp</th><th>Jml Acara</th><th>Total Nilai</th><th>Terakhir</th></tr></thead>
+        <tbody>
+          ${customers
+            .map(
+              (c) => `<tr>
+                <td><strong>${escapeHtml(c.name)}</strong></td>
+                <td>${escapeHtml(c.phone)}</td>
+                <td>${c.ordersCount}x</td>
+                <td>${formatRp(c.totalSpent)}</td>
+                <td>${escapeHtml(c.lastEvent)}</td>
+              </tr>`
+            )
+            .join("")}
+        </tbody>
+      </table>`
+    : `<p style="color:var(--muted); margin:0;">Belum ada data pelanggan tercatat.</p>`;
+}
+
 function renderOrdersTable(containerId, list, compact = false) {
   const wrap = el(containerId);
   if (!list.length) {
-    wrap.innerHTML = `<p style="color:var(--muted); margin:0;">Belum ada pesanan masuk dari halaman pelanggan. Coba lakukan checkout di <a href="index.html">halaman publik</a> lalu klik Sinkron Pesanan Web.</p>`;
+    wrap.innerHTML = `<p style="color:var(--muted); margin:0;">Belum ada pesanan masuk dari halaman pelanggan. Coba lakukan checkout di <a href="index.html">halaman publik</a> atau catat pesanan baru di tab CRM.</p>`;
     return;
   }
 
@@ -469,7 +811,7 @@ function renderOrdersTable(containerId, list, compact = false) {
         <th>Invoice</th>
         <th>Pelanggan &amp; WA</th>
         <th>Acara &amp; Tema</th>
-        <th>Total / Bayar Awal</th>
+        <th>Total / Bayar</th>
         <th>Status</th>
       </tr>
     </thead>
@@ -482,7 +824,7 @@ function renderOrdersTable(containerId, list, compact = false) {
             <td><strong>${escapeHtml(o.invoice)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(o.createdAt || "")}</div></td>
             <td>${escapeHtml(o.customerName)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(o.customerPhone)}</div></td>
             <td>${escapeHtml(o.eventDate)} • ${escapeHtml(o.eventTheme)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(o.eventAddress)}</div></td>
-            <td><strong>${formatRp(o.total)}</strong><div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(o.payScheme)}: ${formatRp(o.dueNow)}</div></td>
+            <td><strong>${formatRp(o.total)}</strong><div style="font-size:0.78rem;color:var(--muted);">Masuk: ${formatRp(getOrderPaidAmount(o))}</div></td>
             <td>
               ${
                 compact
@@ -507,6 +849,7 @@ function renderAll() {
   renderInventory();
   renderSuppliers();
   renderProcurementAndLogistics();
+  renderCrmDirectory();
   renderOrdersTable("crmOrdersTableWrap", ordersState, false);
 }
 
@@ -540,6 +883,40 @@ window.deleteSupplier = (id) => {
   showToast("Pemasok dihapus.");
 };
 
+window.createAutoRestockPO = (itemId) => {
+  const item = erpState.inventory.find((i) => i.id === itemId);
+  if (!item || !scmState.suppliers.length) {
+    showToast("Tambahkan pemasok SCM terlebih dahulu.");
+    return;
+  }
+
+  const catLower = (item.category || "").toLowerCase();
+  const supplier =
+    scmState.suppliers.find((s) => s.category.toLowerCase().includes(catLower)) ||
+    scmState.suppliers[0];
+
+  const qty = Math.max(Number(item.min) * 2, 5);
+  const unitCost = Number(item.cost) || 100000;
+  const po = {
+    id: "PO-" + new Date().toISOString().slice(2, 7).replace("-", "") + "-" + Math.floor(10 + Math.random() * 89),
+    date: new Date().toISOString().slice(0, 10),
+    supplierId: supplier.id,
+    supplierName: supplier.name,
+    itemId: item.id,
+    itemName: item.name,
+    qty,
+    unitCost,
+    total: qty * unitCost,
+    status: "Dipesan"
+  };
+
+  scmState.purchaseOrders.unshift(po);
+  recordSync("ERP ➔ SCM", `Auto-PO ${po.id} diterbitkan untuk restock ${item.name} (${qty} ${item.unit}) ke ${supplier.name}.`);
+  saveAll();
+  renderAll();
+  showToast(`PO Restock ${po.id} otomatis dibuat di SCM!`);
+};
+
 window.receivePO = (poId) => {
   const po = scmState.purchaseOrders.find((p) => p.id === poId);
   if (!po || po.status === "Diterima") return;
@@ -558,6 +935,7 @@ window.receivePO = (poId) => {
     amount: po.total
   });
 
+  recordSync("SCM ➔ ERP", `PO ${po.id} diterima: stok ${po.itemName} +${po.qty}, kas pengeluaran ${formatRp(po.total)}.`);
   saveAll();
   renderAll();
   showToast(`PO ${po.id} diterima! Stok gudang & kas pengeluaran ERP otomatis diperbarui.`);
@@ -565,17 +943,42 @@ window.receivePO = (poId) => {
 
 window.updateLogistics = (invoice, val) => {
   scmState.logistics[invoice] = val;
+  const ord = ordersState.find((o) => o.invoice === invoice);
+
+  if (ord) {
+    if ((val === "Loading H-1" || val === "Terpasang di Lokasi") && ord.status !== "Dibatalkan") {
+      if (ord.status === "Menunggu Konfirmasi DP" || ord.status === "DP Terkonfirmasi") {
+        ord.status = "Terjadwal Pasang";
+      }
+      allocateOrderStock(ord);
+      syncOrderFinance(ord);
+      recordSync("SCM ➔ ERP & CRM", `Logistik ${invoice} (${val}): stok ERP dialokasikan & status CRM diperbarui ke "${ord.status}".`);
+    } else if (val === "Sudah Return ke Gudang" && ord.status !== "Dibatalkan") {
+      const ret = returnOrderStock(ord, false);
+      ord.status = "Selesai";
+      syncOrderFinance(ord);
+      recordSync("SCM ➔ ERP & CRM", `Return gudang ${invoice}: ${ret} aset dikembalikan ke stok ERP & status CRM menjadi "Selesai".`);
+    } else if (val === "Dibatalkan") {
+      ord.status = "Dibatalkan";
+      returnOrderStock(ord, true);
+      syncOrderFinance(ord);
+      recordSync("SCM ➔ ERP & CRM", `Logistik ${invoice} dibatalkan: stok dilepas & status CRM menjadi "Dibatalkan".`);
+    }
+  }
+
   saveAll();
-  showToast(`Logistik ${invoice}: ${val}`);
+  renderAll();
+  showToast(`Logistik ${invoice} (${val}) disinkronkan ke ERP & CRM.`);
 };
 
 window.updateOrderStatus = (invoice, newStatus) => {
   const ord = ordersState.find((o) => o.invoice === invoice);
   if (!ord) return;
   ord.status = newStatus;
+  syncOrderAcrossModules(ord, { notifySyncLog: true });
   saveAll();
   renderAll();
-  showToast(`Status pesanan ${invoice} diubah ke "${newStatus}".`);
+  showToast(`Status ${invoice} -> "${newStatus}" tersinkron ke ERP & SCM.`);
 };
 
 function exportBackup() {
@@ -598,6 +1001,9 @@ function exportBackup() {
 /* Init */
 document.addEventListener("DOMContentLoaded", () => {
   el("finDate").value = new Date().toISOString().slice(0, 10);
+  if (el("crmEventDate")) {
+    el("crmEventDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  }
 
   el("togglePassBtn").onclick = () => {
     const inp = el("loginPass");
@@ -622,20 +1028,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
   el("syncOrdersBtn").onclick = () => {
     ordersState = loadJson(STORAGE_KEYS.orders, []);
+    reconcileAllOrders(true);
     renderAll();
-    showToast(`Data disinkronkan (${ordersState.length} pesanan ditemukan).`);
+    showToast(`Data disinkronkan (${ordersState.length} pesanan aktif di CRM, ERP & SCM).`);
   };
 
   el("financeForm").onsubmit = (e) => {
     e.preventDefault();
-    erpState.ledger.unshift({
+    const tx = {
       id: "tx-" + Date.now(),
       date: el("finDate").value,
       type: el("finType").value,
       category: el("finCategory").value,
       note: el("finNote").value.trim(),
       amount: Number(el("finAmount").value)
-    });
+    };
+    erpState.ledger.unshift(tx);
+    recordSync("ERP Kas", `Transaksi ${tx.type === "income" ? "pemasukan" : "pengeluaran"} ${formatRp(tx.amount)} dicatat (${tx.category}).`);
     saveAll();
     e.target.reset();
     el("finDate").value = new Date().toISOString().slice(0, 10);
@@ -645,16 +1054,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   el("inventoryForm").onsubmit = (e) => {
     e.preventDefault();
-    erpState.inventory.unshift({
+    const newItem = {
       id: "inv-" + Date.now(),
       sku: el("invSku").value.trim().toUpperCase(),
       category: el("invCategory").value,
       name: el("invName").value.trim(),
       qty: Number(el("invQty").value),
+      inUse: 0,
       min: Number(el("invMin").value),
       unit: el("invUnit").value.trim(),
       cost: Number(el("invCost").value)
-    });
+    };
+    erpState.inventory.unshift(newItem);
+    recordSync("ERP Gudang", `Item persediaan baru ${newItem.sku} — ${newItem.name} (${newItem.qty} ${newItem.unit}) ditambahkan.`);
     saveAll();
     e.target.reset();
     renderAll();
@@ -665,14 +1077,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   el("supplierForm").onsubmit = (e) => {
     e.preventDefault();
-    scmState.suppliers.unshift({
+    const sup = {
       id: "sup-" + Date.now(),
       name: el("supName").value.trim(),
       category: el("supCat").value,
       phone: el("supPhone").value.trim(),
       leadDays: Number(el("supLead").value),
       city: el("supCity").value.trim()
-    });
+    };
+    scmState.suppliers.unshift(sup);
+    recordSync("SCM Vendor", `Pemasok baru "${sup.name}" (${sup.category}) terdaftar.`);
     saveAll();
     e.target.reset();
     renderAll();
@@ -707,9 +1121,47 @@ document.addEventListener("DOMContentLoaded", () => {
       status: "Dipesan"
     };
     scmState.purchaseOrders.unshift(po);
+    recordSync("SCM ➔ ERP", `PO ${po.id} diterbitkan ke ${sup.name} untuk ${item.name} (${qty} ${item.unit}).`);
     saveAll();
     renderAll();
     showToast(`Purchase Order ${po.id} diterbitkan.`);
+  };
+
+  el("adminOrderForm").onsubmit = (e) => {
+    e.preventDefault();
+    const pkgOpt = el("crmPkg").options[el("crmPkg").selectedIndex];
+    const pkgId = pkgOpt.value;
+    const pkgPrice = Number(pkgOpt.dataset.price);
+    const pkgName = pkgOpt.dataset.name;
+    const status = el("crmStatus").value;
+    const dueNow = status === "Lunas" ? pkgPrice : Math.round(pkgPrice * 0.3);
+
+    const newOrder = {
+      invoice: "AD-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000),
+      createdAt: new Date().toLocaleString("id-ID"),
+      customerName: el("crmCustName").value.trim(),
+      customerPhone: el("crmCustPhone").value.trim(),
+      eventDate: el("crmEventDate").value,
+      eventTheme: el("crmTheme").value,
+      eventAddress: el("crmAddress").value.trim(),
+      payScheme: status === "Lunas" ? "Lunas 100%" : "DP 30%",
+      payMethod: "Input Admin",
+      notes: "Dicatat langsung melalui Portal Admin",
+      items: [{ id: pkgId, pkgId, name: pkgName, price: pkgPrice, qty: 1 }],
+      subtotal: pkgPrice,
+      discount: 0,
+      total: pkgPrice,
+      dueNow,
+      status
+    };
+
+    ordersState.unshift(newOrder);
+    syncOrderAcrossModules(newOrder, { notifySyncLog: true });
+    saveAll();
+    e.target.reset();
+    el("crmEventDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    renderAll();
+    showToast(`Pesanan ${newOrder.invoice} disimpan & disinkronkan ke ERP + SCM!`);
   };
 
   el("passwordChangeForm").onsubmit = async (e) => {
@@ -733,9 +1185,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
-      if (data.erp) erpState = data.erp;
-      if (data.scm) scmState = data.scm;
+      if (data.erp) erpState = normalizeErp(data.erp);
+      if (data.scm) scmState = normalizeScm(data.scm);
       if (data.orders) ordersState = data.orders;
+      reconcileAllOrders(false);
       saveAll();
       renderAll();
       showToast("Backup JSON berhasil diimpor.");
@@ -748,10 +1201,21 @@ document.addEventListener("DOMContentLoaded", () => {
   el("resetDemoBtn").onclick = () => {
     erpState = structuredClone(DEFAULT_ERP);
     scmState = structuredClone(DEFAULT_SCM);
+    reconcileAllOrders(false);
     saveAll();
     renderAll();
     showToast("Data demo ERP & SCM dikembalikan ke awal.");
   };
+
+  /* Sinkronisasi real-time lintas tab browser (index.html <-> admin.html) */
+  window.addEventListener("storage", (e) => {
+    if (e.key === STORAGE_KEYS.orders && isAuthenticated()) {
+      ordersState = loadJson(STORAGE_KEYS.orders, []);
+      reconcileAllOrders(true);
+      renderAll();
+      showToast("Pesanan baru dari halaman pelanggan otomatis masuk ke CRM, ERP & SCM!");
+    }
+  });
 
   updateAuthUI();
 });
