@@ -28,6 +28,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -36,6 +37,7 @@ body {
   color: var(--ink);
   background: var(--bg);
   line-height: 1.6;
+  overflow-x: clip;
 }
 
 button,
@@ -922,12 +924,16 @@ svg {
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
-  transition: transform 0.22s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.22s ease, visibility 0.22s ease;
   box-shadow: -12px 0 36px rgba(15, 28, 46, 0.18);
 }
 
 .drawer.open {
   transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .drawer-head,
@@ -1096,6 +1102,29 @@ svg {
 }
 
 @media (max-width: 640px) {
+  .header-inner {
+    flex-wrap: wrap;
+    padding: 10px 0;
+    gap: 10px;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-text strong {
+    font-size: 0.96rem;
+  }
+  .brand-text span {
+    font-size: 0.72rem;
+  }
+  .header-actions {
+    gap: 8px;
+    margin-left: auto;
+  }
+  .header-actions .btn {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
   .product-grid,
   .form-grid,
   .addon-checks,

@@ -145,14 +145,14 @@ const STEPS_DATA = [
     target: "#simulasi"
   },
   {
-    title: "Langkah 04 — Checkout & Kunci Jadwal (DP 30%)",
-    text: "Periksa keranjang, masukkan kode promo AMIBARU10, lalu isi data tanggal & lokasi acara di formulir Checkout.",
+    title: "Langkah 04 — Checkout via WhatsApp Admin",
+    text: "Periksa keranjang, masukkan kode promo AMIBARU10, isi data acara, lalu lanjutkan checkout langsung ke WhatsApp Admin.",
     cta: "Buka Formulir Checkout",
     action: "checkout"
   },
   {
     title: "Langkah 05 — Tim AD Siap Pasang di Hari-H",
-    text: "Setelah checkout selesai, nomor invoice booking tersimpan otomatis dan tim Ami Decoration siap mewujudkan acaramu.",
+    text: "Setelah konfirmasi dengan Admin di WhatsApp, nomor invoice booking tersimpan otomatis dan tim Ami Decoration siap mewujudkan acaramu.",
     cta: "Lihat Riwayat Booking",
     target: "#riwayat"
   }
@@ -161,7 +161,7 @@ const STEPS_DATA = [
 const FAQS = [
   {
     q: "Berapa minimal DP untuk mengunci tanggal acara?",
-    a: "Anda cukup membayar DP 30% dari total tagihan saat checkout untuk mengunci tanggal. Pelunasan dapat dilakukan H-1 atau setelah pemasangan selesai."
+    a: "Anda dapat memilih permintaan DP 30% saat checkout via WhatsApp Admin untuk mengunci tanggal. Detail pembayaran akan dikonfirmasi langsung oleh Admin, dan pelunasan dapat dilakukan H-1 atau setelah pemasangan selesai."
   },
   {
     q: "Apakah warna bunga dan tulisan nama di backdrop bisa diubah?",
@@ -180,6 +180,7 @@ const FAQS = [
 const STORAGE_CART = "ami_decoration_cart_v1";
 const STORAGE_ORDERS = "ami_decoration_orders_v1";
 const STORAGE_PROMO = "ami_decoration_promo_v1";
+const WHATSAPP_ADMIN = "628211627319";
 
 let cart = loadJson(STORAGE_CART, []);
 let orders = loadJson(STORAGE_ORDERS, []);
@@ -190,6 +191,15 @@ let sortMode = "featured";
 let selectedHeroTheme = "royal";
 
 const el = (id) => document.getElementById(id);
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function loadJson(key, fallback) {
   try {
@@ -600,27 +610,40 @@ function openCheckoutModal() {
   const minDate = new Date(Date.now() + 86400000).toISOString().split("T")[0];
 
   el("checkoutBody").innerHTML = `
-    <form id="checkoutForm" class="form-grid">
+    <form id="checkoutForm" class="form-grid" novalidate>
       <div class="field full invoice-box" style="margin-bottom:4px;">
-        <strong>Ringkasan Keranjang (${cart.reduce((s, i) => s + i.qty, 0)} item)</strong>
+        <strong>Ringkasan Pesanan (${cart.reduce((s, i) => s + i.qty, 0)} item)</strong>
         <div style="font-size:0.86rem; margin-top:6px; display:grid; gap:4px;">
-          ${cart.map((i) => `<div style="display:flex; justify-content:space-between;"><span>${i.name} × ${i.qty}</span><strong>${formatRp(i.price * i.qty)}</strong></div>`).join("")}
-          ${discount > 0 ? `<div style="display:flex; justify-content:space-between; color:var(--success);"><span>Promo AMIBARU10</span><strong>- ${formatRp(discount)}</strong></div>` : ""}
+          ${cart
+            .map(
+              (i) =>
+                `<div style="display:flex; justify-content:space-between; gap:8px;"><span>${escapeHtml(i.name)} × ${i.qty}</span><strong>${formatRp(i.price * i.qty)}</strong></div>`
+            )
+            .join("")}
           <div style="display:flex; justify-content:space-between; border-top:1px solid #bfd6f6; padding-top:6px; margin-top:4px;">
-            <strong>Total Tagihan</strong>
+            <span>Subtotal</span>
+            <strong>${formatRp(subtotal)}</strong>
+          </div>
+          ${
+            discount > 0
+              ? `<div style="display:flex; justify-content:space-between; color:var(--success);"><span>Diskon (${escapeHtml(appliedPromo || "Promo")})</span><strong>- ${formatRp(discount)}</strong></div>`
+              : ""
+          }
+          <div style="display:flex; justify-content:space-between; border-top:1px solid #bfd6f6; padding-top:6px; margin-top:2px;">
+            <strong>Total Pembayaran</strong>
             <strong style="color:var(--cobalt);">${formatRp(total)}</strong>
           </div>
         </div>
       </div>
 
       <div class="field">
-        <label for="custName">Nama Lengkap *</label>
+        <label for="custName">Nama Pelanggan *</label>
         <input id="custName" class="input" required placeholder="Contoh: Rina &amp; Dimas" />
       </div>
 
       <div class="field">
-        <label for="custPhone">Nomor WhatsApp *</label>
-        <input id="custPhone" class="input" required placeholder="08xxxxxxxxxx" />
+        <label for="custPhone">Nomor Telepon / WhatsApp *</label>
+        <input id="custPhone" type="tel" class="input" required placeholder="08xxxxxxxxxx" />
       </div>
 
       <div class="field">
@@ -639,25 +662,15 @@ function openCheckoutModal() {
       </div>
 
       <div class="field full">
-        <label for="eventAddress">Alamat / Nama Gedung Acara *</label>
+        <label for="eventAddress">Lokasi Acara (Alamat / Nama Gedung) *</label>
         <input id="eventAddress" class="input" required placeholder="Jl. Mawar No. 12 / Gedung Serbaguna..." />
       </div>
 
-      <div class="field">
-        <label for="payScheme">Skema Pembayaran</label>
+      <div class="field full">
+        <label for="payScheme">Permintaan Pembayaran *</label>
         <select id="payScheme" class="input">
-          <option value="DP">DP 30% Sekarang (${formatRp(dpAmount)})</option>
-          <option value="FULL">Bayar Lunas 100% (${formatRp(total)})</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="payMethod">Metode Pembayaran</label>
-        <select id="payMethod" class="input">
-          <option value="Transfer Bank BCA">Transfer Bank BCA</option>
-          <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
-          <option value="QRIS AD">QRIS (Semua E-Wallet &amp; Bank)</option>
-          <option value="GoPay / OVO / DANA">GoPay / OVO / DANA</option>
+          <option value="DP">Permintaan DP 30% (${formatRp(dpAmount)})</option>
+          <option value="FULL">Pembayaran Penuh 100% (${formatRp(total)})</option>
         </select>
       </div>
 
@@ -666,9 +679,15 @@ function openCheckoutModal() {
         <textarea id="eventNotes" class="input" rows="2" placeholder="Contoh: Inisial R &amp; D, acara mulai pukul 09.00 WIB"></textarea>
       </div>
 
-      <div class="field full" style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+      <div id="checkoutError" class="field full" style="display:none; background:#fff1f2; color:var(--danger); border:1px solid #fecdd3; border-radius:10px; padding:10px 12px; font-size:0.86rem; font-weight:600;"></div>
+
+      <div class="field full" style="font-size:0.82rem; color:var(--muted); margin-top:2px;">
+        Data pesanan akan disimpan dan langsung diarahkan ke WhatsApp Admin untuk konfirmasi jadwal &amp; pembayaran.
+      </div>
+
+      <div class="field full" style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:4px;">
         <button type="button" class="btn btn-outline" onclick="closeAllOverlays()">Batal</button>
-        <button type="submit" class="btn btn-amber">Konfirmasi &amp; Buat Invoice Checkout</button>
+        <button type="submit" class="btn btn-amber">Lanjutkan ke Pembayaran →</button>
       </div>
     </form>
   `;
@@ -680,24 +699,93 @@ function openCheckoutModal() {
   el("checkoutModal").classList.add("open");
 }
 
+function getLocalTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function validateCheckoutData(data, totals) {
+  if (!cart.length || totals.total <= 0) {
+    return { valid: false, message: "Keranjang kosong atau total pesanan tidak valid." };
+  }
+  if (!data.customerName || data.customerName.length < 2) {
+    return { valid: false, message: "Mohon isi nama pelanggan minimal 2 karakter.", fieldId: "custName" };
+  }
+  const phoneDigits = data.customerPhone.replace(/\D/g, "");
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    return { valid: false, message: "Mohon masukkan nomor telepon/WhatsApp yang valid (9–15 digit).", fieldId: "custPhone" };
+  }
+  if (!data.eventDate) {
+    return { valid: false, message: "Mohon pilih tanggal acara.", fieldId: "eventDate" };
+  }
+  if (data.eventDate < getLocalTodayIso()) {
+    return { valid: false, message: "Tanggal acara tidak boleh di masa lalu.", fieldId: "eventDate" };
+  }
+  if (!data.eventAddress || data.eventAddress.length < 5) {
+    return { valid: false, message: "Mohon isi lokasi acara secara lengkap.", fieldId: "eventAddress" };
+  }
+  return { valid: true };
+}
+
+function generateOrderId() {
+  const datePart = new Date().toISOString().slice(2, 10).replace(/-/g, "");
+  let candidate;
+  let attempts = 0;
+  do {
+    const rand = Math.floor(1000 + Math.random() * 9000);
+    candidate = `AD-${datePart}-${rand}`;
+    attempts += 1;
+  } while (orders.some((o) => o.invoice === candidate) && attempts < 100);
+  return candidate;
+}
+
 function handleCheckoutSubmit(e) {
   e.preventDefault();
-  const { subtotal, discount, total } = getCartTotals();
-  const scheme = el("payScheme").value;
-  const dueNow = scheme === "DP" ? Math.round(total * 0.3) : total;
-
-  const order = {
-    invoice: "AD-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000),
-    createdAt: new Date().toLocaleString("id-ID"),
+  const totals = getCartTotals();
+  const formData = {
     customerName: el("custName").value.trim(),
     customerPhone: el("custPhone").value.trim(),
     eventDate: el("eventDate").value,
     eventTheme: el("eventTheme").value,
     eventAddress: el("eventAddress").value.trim(),
-    payScheme: scheme === "DP" ? "DP 30%" : "Lunas 100%",
-    payMethod: el("payMethod").value,
-    notes: el("eventNotes").value.trim() || "-",
-    items: [...cart],
+    scheme: el("payScheme").value,
+    notes: el("eventNotes").value.trim() || "-"
+  };
+
+  const errorBox = el("checkoutError");
+  const validation = validateCheckoutData(formData, totals);
+  if (!validation.valid) {
+    if (errorBox) {
+      errorBox.textContent = validation.message;
+      errorBox.style.display = "block";
+    }
+    showToast(validation.message);
+    if (validation.fieldId) el(validation.fieldId)?.focus();
+    return;
+  }
+  if (errorBox) errorBox.style.display = "none";
+
+  const { subtotal, discount, total } = totals;
+  const dueNow = formData.scheme === "DP" ? Math.round(total * 0.3) : total;
+  const orderId = generateOrderId();
+
+  const order = {
+    invoice: orderId,
+    orderId,
+    createdAt: new Date().toLocaleString("id-ID"),
+    customerName: formData.customerName,
+    customerPhone: formData.customerPhone,
+    eventDate: formData.eventDate,
+    eventTheme: formData.eventTheme,
+    eventAddress: formData.eventAddress,
+    payScheme: formData.scheme === "DP" ? "DP 30%" : "Pembayaran Penuh 100%",
+    payMethod: "WhatsApp Admin",
+    promoCode: appliedPromo || null,
+    notes: formData.notes,
+    items: cart.map((item) => ({ ...item })),
     subtotal,
     discount,
     total,
@@ -712,56 +800,129 @@ function handleCheckoutSubmit(e) {
   renderCart();
   renderOrders();
 
-  showOrderConfirmation(order);
-  showToast(`Invoice ${order.invoice} berhasil dibuat!`);
+  const waUrl = buildWhatsAppUrl(order);
+  const waOpened = openWhatsAppCheckout(waUrl);
+
+  showOrderConfirmation(order, waUrl, waOpened);
+  showToast(
+    waOpened
+      ? `Order ${order.invoice} tersimpan! Membuka WhatsApp Admin...`
+      : `Order ${order.invoice} tersimpan. Klik tombol WhatsApp untuk mencoba kembali.`
+  );
 }
 
 function buildOrderSummaryText(order) {
-  const itemLines = order.items.map((i) => `- ${i.name} (x${i.qty}): ${formatRp(i.price * i.qty)}`).join("\n");
+  const orderId = order.orderId || order.invoice;
+  const subtotal = Number.isFinite(Number(order.subtotal)) ? Number(order.subtotal) : Number(order.total) || 0;
+  const discount = Number.isFinite(Number(order.discount)) ? Number(order.discount) : 0;
+  const total = Number(order.total) || Math.max(0, subtotal - discount);
+  const dueNow = Number.isFinite(Number(order.dueNow)) ? Number(order.dueNow) : total;
+  const items = Array.isArray(order.items) ? order.items : [];
+
+  const itemLines = items
+    .map((i, idx) => {
+      const isCustom = i.category === "Custom" || String(i.id || "").startsWith("custom-");
+      const prefix = isCustom ? "[Custom Decoration] " : "";
+      const noteLine = i.note ? `\n   Detail: ${i.note}` : "";
+      return `${idx + 1}. ${prefix}${i.name} (x${i.qty}) — ${formatRp(i.price * i.qty)}${noteLine}`;
+    })
+    .join("\n");
+
+  const discountLine =
+    discount > 0
+      ? `• Diskon           : - ${formatRp(discount)}${order.promoCode ? ` (Promo ${order.promoCode})` : ""}`
+      : `• Diskon           : Rp 0`;
+
+  const payRequestLabel =
+    order.payScheme && order.payScheme.includes("Penuh")
+      ? `Pembayaran Penuh 100% (${formatRp(dueNow)})`
+      : order.payScheme === "Lunas 100%"
+        ? `Pembayaran Penuh 100% (${formatRp(dueNow)})`
+        : `Permintaan DP 30% (${formatRp(dueNow)})`;
+
   return [
-    `HALO AMI DECORATION (AD)`,
-    `Invoice: ${order.invoice}`,
-    `Nama: ${order.customerName}`,
-    `WhatsApp: ${order.customerPhone}`,
-    `Tanggal Acara: ${order.eventDate}`,
-    `Tema Warna: ${order.eventTheme}`,
-    `Lokasi: ${order.eventAddress}`,
-    `Catatan: ${order.notes}`,
+    `*PESANAN BARU — AMI DECORATION (AD)*`,
+    `====================================`,
+    `*Order ID:* ${orderId}`,
     ``,
-    `Detail Paket:`,
-    itemLines,
+    `*Data Pelanggan & Acara*`,
+    `• Nama Pelanggan : ${order.customerName}`,
+    `• Nomor Telepon  : ${order.customerPhone}`,
+    `• Tanggal Acara  : ${order.eventDate}`,
+    `• Lokasi Acara   : ${order.eventAddress}`,
+    `• Nuansa Warna   : ${order.eventTheme || "-"}`,
+    `• Catatan        : ${order.notes || "-"}`,
     ``,
-    `Total Tagihan: ${formatRp(order.total)}`,
-    `Skema Bayar: ${order.payScheme} (${formatRp(order.dueNow)})`,
-    `Metode: ${order.payMethod}`
+    `*Daftar Paket & Custom Decoration*`,
+    itemLines || "-",
+    ``,
+    `*Rincian Pembayaran*`,
+    `• Subtotal         : ${formatRp(subtotal)}`,
+    discountLine,
+    `• Total Pembayaran : ${formatRp(total)}`,
+    `• Permintaan Bayar : ${payRequestLabel}`,
+    ``,
+    `Mohon konfirmasi ketersediaan tanggal & detail transaksi dari Admin. Terima kasih!`
   ].join("\n");
 }
 
-function showOrderConfirmation(order) {
+function buildWhatsAppUrl(order) {
   const summaryText = buildOrderSummaryText(order);
-  const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+  return `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(summaryText)}`;
+}
+
+function openWhatsAppCheckout(waUrl) {
+  try {
+    const popup = window.open(waUrl, "_blank");
+    if (!popup || popup.closed || typeof popup.closed === "undefined") {
+      return false;
+    }
+    popup.opener = null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function showOrderConfirmation(order, waUrl, waOpened) {
+  const summaryText = buildOrderSummaryText(order);
+  const subtotal = Number.isFinite(Number(order.subtotal)) ? Number(order.subtotal) : Number(order.total) || 0;
+  const discount = Number.isFinite(Number(order.discount)) ? Number(order.discount) : 0;
 
   el("checkoutBody").innerHTML = `
     <div class="invoice-box">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
         <div>
-          <span class="status-pill">Booking Tercatat</span>
-          <h3 style="margin:6px 0 0;">Invoice ${order.invoice}</h3>
+          <span class="status-pill">${escapeHtml(order.status || "Menunggu Konfirmasi DP")}</span>
+          <h3 style="margin:6px 0 0;">Invoice ${escapeHtml(order.invoice)}</h3>
         </div>
         <img src="logo-ad.svg" alt="AD" width="46" height="46" />
       </div>
-      <p style="margin:0 0 12px; color:var(--muted); font-size:0.9rem;">
-        Terima kasih <strong>${order.customerName}</strong>! Ringkasan pesanan sudah tersimpan di halaman Riwayat Booking.
-      </p>
+
+      ${
+        waOpened
+          ? `<div style="background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; border-radius:10px; padding:10px 12px; font-size:0.88rem; margin-bottom:12px;">
+               <strong>WhatsApp Admin telah dibuka.</strong> Pesanan Anda berstatus <em>Menunggu Konfirmasi Admin</em> (belum dibayar) hingga dikonfirmasi oleh Admin via WhatsApp.
+             </div>`
+          : `<div style="background:#fff7ed; border:1px solid #fdba74; color:#9a3412; border-radius:10px; padding:12px; font-size:0.88rem; margin-bottom:12px;">
+               <strong>WhatsApp belum terbuka otomatis</strong> (kemungkinan diblokir oleh popup blocker browser). Silakan tekan tombol <strong>Coba Buka WhatsApp Kembali</strong> di bawah ini.
+             </div>`
+      }
+
       <div style="display:grid; gap:6px; font-size:0.9rem; background:#ffffff; padding:14px; border-radius:12px; border:1px solid var(--border);">
-        <div><strong>Tanggal &amp; Lokasi:</strong> ${order.eventDate} • ${order.eventAddress}</div>
-        <div><strong>Tema Warna:</strong> ${order.eventTheme}</div>
-        <div><strong>Skema &amp; Metode:</strong> ${order.payScheme} (${formatRp(order.dueNow)}) via ${order.payMethod}</div>
-        <div><strong>Total Keseluruhan:</strong> ${formatRp(order.total)}</div>
+        <div><strong>Nama &amp; Telepon:</strong> ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone)})</div>
+        <div><strong>Tanggal &amp; Lokasi:</strong> ${escapeHtml(order.eventDate)} • ${escapeHtml(order.eventAddress)}</div>
+        <div><strong>Tema Warna:</strong> ${escapeHtml(order.eventTheme)}</div>
+        <div><strong>Subtotal:</strong> ${formatRp(subtotal)}${discount > 0 ? ` • <strong>Diskon:</strong> - ${formatRp(discount)}` : ""}</div>
+        <div><strong>Total Pembayaran:</strong> ${formatRp(order.total)}</div>
+        <div><strong>Permintaan Bayar:</strong> ${escapeHtml(order.payScheme)} (${formatRp(order.dueNow)})</div>
       </div>
+
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" id="retryWaBtn" class="btn btn-amber">
+          ${waOpened ? "Buka WhatsApp Admin Lagi" : "Coba Buka WhatsApp Kembali"}
+        </a>
         <button type="button" class="btn btn-primary" id="copyInvoiceBtn">Salin Detail Invoice</button>
-        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-amber">Kirim ke WhatsApp</a>
         <button type="button" class="btn btn-outline" onclick="closeAllOverlays(); document.getElementById('riwayat').scrollIntoView({behavior:'smooth'});">Tutup</button>
       </div>
     </div>
@@ -789,28 +950,33 @@ function renderOrders() {
   }
 
   container.innerHTML = orders
-    .map(
-      (order) => `
+    .map((order) => {
+      const waUrl = buildWhatsAppUrl(order);
+      const items = Array.isArray(order.items) ? order.items : [];
+      return `
       <div class="order-card">
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>${order.invoice}</strong>
-            <span class="status-pill">${order.status || order.payScheme}</span>
+            <strong>${escapeHtml(order.invoice)}</strong>
+            <span class="status-pill">${escapeHtml(order.status || order.payScheme)}</span>
           </div>
           <div style="font-size:0.9rem; margin-top:4px;">
-            ${order.customerName} • Acara: <strong>${order.eventDate}</strong> • Tema: ${order.eventTheme}
+            ${escapeHtml(order.customerName)} • Acara: <strong>${escapeHtml(order.eventDate)}</strong> • Tema: ${escapeHtml(order.eventTheme || "-")}
           </div>
           <div style="font-size:0.82rem; color:var(--muted);">
-            ${order.items.map((i) => `${i.name} (x${i.qty})`).join(", ")}
+            ${items.map((i) => `${escapeHtml(i.name)} (x${i.qty})`).join(", ")}
           </div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-weight:800; color:var(--cobalt); font-size:1.05rem;">${formatRp(order.total)}</div>
-          <div style="font-size:0.8rem; color:var(--muted);">Tagihan awal: ${formatRp(order.dueNow)}</div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          <div style="text-align:right;">
+            <div style="font-weight:800; color:var(--cobalt); font-size:1.05rem;">${formatRp(order.total)}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">Permintaan: ${escapeHtml(order.payScheme || "DP 30%")} (${formatRp(order.dueNow ?? order.total)})</div>
+          </div>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Kirim Ulang ke WA</a>
         </div>
       </div>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
