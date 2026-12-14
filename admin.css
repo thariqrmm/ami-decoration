@@ -52,8 +52,8 @@ textarea {
   place-items: center;
   padding: 20px;
   background:
-    linear-gradient(160deg, rgba(8, 26, 49, 0.82), rgba(14, 42, 77, 0.6)),
-    url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=70") center / cover no-repeat;
+    linear-gradient(160deg, rgba(6, 19, 38, 0.88), rgba(14, 42, 77, 0.68)),
+    url("https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1600&q=72") center / cover no-repeat;
 }
 
 .login-card {

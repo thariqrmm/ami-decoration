@@ -1,158 +1,262 @@
 const PACKAGES = [
   {
-    id: "pkg-lamaran-royal",
-    name: "Paket Lamaran AD Signature",
-    category: "Lamaran",
-    price: 1450000,
+    id: "pkg-corp-conference",
+    name: "Paket Corporate Seminar & Conference Full Set",
+    category: "Corporate & Stage",
+    price: 6500000,
+    unitLabel: "/ hari",
     popular: true,
     tone: "tone-sky",
-    summary: "Backdrop arch 3m dengan kombinasi warna elegan, initial nama, dan lighting hangat.",
+    photo: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=72",
+    summary: "Solusi lengkap seminar, raker, & konferensi: panggung backdrop, layar proyektor ganda, meja IBM, kursi futura, & sound.",
     features: [
-      "Backdrop lengkung 3m + custom inisial nama",
-      "Rangkaian bunga artificial premium kiri & kanan",
-      "2 Kursi lamaran + meja seserahan estetik",
-      "2 Lampu sorot warm white + karpet permadani"
+      "Stage Backdrop 6m + Panggung Modular karpet rapi",
+      "2 Set Proyektor 5.000 ANSI Lumens + Fastfold Screen 2x3m",
+      "15 Meja IBM (180x45cm + skirting) & 100 Kursi Futura bercover",
+      "Sound System 3.000W + 4 Mic Wireless + Teknisi Standby"
+    ]
+  },
+  {
+    id: "pkg-videotron-p29",
+    name: "Sewa LED Videotron Indoor High-Res P2.9 (8 m²)",
+    category: "Visual & AV",
+    price: 6800000,
+    unitLabel: "/ hari",
+    popular: true,
+    tone: "tone-cobalt",
+    photo: "https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=900&q=72",
+    summary: "Layar LED Videotron tajam 2x4 meter (8 m²) refresh rate tinggi bebas flicker kamera untuk panggung utama.",
+    features: [
+      "Panel LED Indoor P2.9 ukuran 2m × 4m (8 m²)",
+      "Video Processor Novastar + Laptop Playback & Switcher HDMI",
+      "Konstruksi Leveling / Rigging Frame aman & rapi",
+      "Operator Visual & Teknisi Standby selama acara"
+    ]
+  },
+  {
+    id: "pkg-proyektor-5000",
+    name: "Paket Proyektor 5.000 ANSI Lumens + Screen 2x3m",
+    category: "Visual & AV",
+    price: 1350000,
+    unitLabel: "/ hari",
+    popular: false,
+    tone: "tone-sky",
+    photo: "https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=900&q=72",
+    summary: "Proyektor terang untuk ballroom/aula besar lengkap dengan layar Fastfold 2x3 meter dan distribusi kabel HDMI.",
+    features: [
+      "1 Unit Proyektor 5.000 ANSI Lumens Full HD",
+      "Layar Fastfold 2x3 Meter (Front / Rear Projection)",
+      "HDMI Extender / Splitter + Kabel hingga 25 Meter",
+      "Instalasi & kalibrasi fokus oleh kru teknis"
+    ]
+  },
+  {
+    id: "pkg-tenda-roder",
+    name: "Sewa Tenda Roder / Dekorasi Outdoor VIP (10x15m)",
+    category: "Tenda & Outdoor",
+    price: 11500000,
+    unitLabel: "/ acara",
+    popular: true,
+    tone: "tone-amber",
+    photo: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=72",
+    summary: "Tenda bentang lebar 150 m² kokoh untuk pameran, ground-breaking, gathering perusahaan, atau resepsi outdoor.",
+    features: [
+      "Tenda 10m × 15m (150 m²) konstruksi kokoh + plafon dekorasi",
+      "Full Flooring papan berlapis karpet baru",
+      "2 Unit AC Standing 5 PK / Misty Fan + Lampu Chandelier LED",
+      "Pemasangan H-1 oleh tim konstruksi berpengalaman"
+    ]
+  },
+  {
+    id: "pkg-tenda-sarnafil",
+    name: "Paket Booth Tenda Sarnafil / Kerucut Expo (3 Unit 5x5m)",
+    category: "Tenda & Outdoor",
+    price: 2550000,
+    unitLabel: "/ hari",
+    popular: false,
+    tone: "tone-sky",
+    photo: "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=900&q=72",
+    summary: "Tenda kerucut aluminium putih bersih untuk bazar, festival kuliner, posko registrasi, & pameran.",
+    features: [
+      "3 Unit Tenda Sarnafil Aluminium 5×5m dinding terpal putih",
+      "3 Meja IBM Registrasi + 6 Kursi Futura bercover",
+      "Instalasi lampu TL LED & stopkontak listrik tiap booth",
+      "Gratis bongkar pasang area dalam kota"
+    ]
+  },
+  {
+    id: "pkg-kursi-ibm",
+    name: "Paket Sewa 100 Kursi Futura + 20 Meja IBM Training",
+    category: "Kursi & Meja",
+    price: 2700000,
+    unitLabel: "/ hari",
+    popular: true,
+    tone: "tone-cobalt",
+    photo: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=900&q=72",
+    summary: "Set classroom/meeting rapi untuk ujian, workshop, pelatihan korporat, dan konferensi hotel/kampus.",
+    features: [
+      "100 Unit Kursi Futura original + cover putih/hitam ketat",
+      "20 Unit Meja IBM (180×45 cm) + taplak skirting rapi",
+      "Opsi tambahan pita kursi sesuai warna identitas perusahaan",
+      "Penataan layout classroom / U-shape / theater oleh kru"
+    ]
+  },
+  {
+    id: "pkg-gala-banquet",
+    name: "Paket Gala Dinner (10 Round Table + 80 Kursi Tiffany)",
+    category: "Kursi & Meja",
+    price: 3800000,
+    unitLabel: "/ hari",
+    popular: false,
+    tone: "tone-amber",
+    photo: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=72",
+    summary: "Tata meja jamuan eksklusif untuk awarding night, corporate dinner, dan perayaan VIP.",
+    features: [
+      "10 Meja Bulat (Round Table Ø 160cm) + tablecloth panjang",
+      "80 Kursi Tiffany Gold / White lengkap dengan bantalan duduk",
+      "Centerpiece bunga meja elegan di setiap meja tamu",
+      "Pengiriman & penataan rapi siap pakai sebelum tamu hadir"
+    ]
+  },
+  {
+    id: "pkg-stage-concert",
+    name: "Paket Panggung Launching, Rigging & Stage Lighting",
+    category: "Corporate & Stage",
+    price: 8900000,
+    unitLabel: "/ acara",
+    popular: true,
+    tone: "tone-cobalt",
+    photo: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=72",
+    summary: "Produksi panggung 6x4m dengan tata cahaya panggung dinamis dan sound system bertenaga untuk launching & musik.",
+    features: [
+      "Panggung Modular 6×4m tinggi 60–80cm + tangga & karpet",
+      "4 Beam Moving Head + 8 Par LED + Smoke Machine + Mixer DMX",
+      "Sound System Line Array 5.000W + Monitor Panggung",
+      "Lighting Designer & Sound Engineer selama acara"
     ]
   },
   {
     id: "pkg-wedding-akad",
-    name: "Paket Akad & Pelaminan Intimate",
-    category: "Wedding",
-    price: 3250000,
-    popular: true,
-    tone: "tone-amber",
-    summary: "Dekorasi pelaminan intimate 4.5m lengkap dengan meja akad dan bunga segar aksen.",
-    features: [
-      "Backdrop pelaminan 4.5m modular premium",
-      "Set meja akad + 6 kursi tiffany ber-pita",
-      "Kombinasi bunga segar & artificial",
-      "Welcome sign acrylic + standing flower 2 titik"
-    ]
-  },
-  {
-    id: "pkg-birthday-fun",
-    name: "Paket Birthday & Sweet 17 Pop",
-    category: "Ulang Tahun",
-    price: 1150000,
+    name: "Paket Dekorasi Akad & Wedding Intimate Hall",
+    category: "Wedding & Lamaran",
+    price: 3450000,
+    unitLabel: "/ acara",
     popular: false,
-    tone: "tone-cobalt",
-    summary: "Backdrop ceria dengan balon garland organik, neon/acrylic sign, dan meja kue.",
+    tone: "tone-amber",
+    photo: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=72",
+    summary: "Dekorasi pelaminan elegan 4.5–6m lengkap dengan set meja akad, bunga segar aksen, dan kursi Tiffany.",
     features: [
-      "Backdrop 2.5m warna custom (Biru/Kuning/Pastel)",
-      "Balon garland organik 2 sisi",
-      "3 Plinth cylinder meja kue & kado",
-      "Tulisan custom Happy Birthday / Nama"
+      "Backdrop pelaminan modular 4.5–6m + sofa pengantin",
+      "Set meja akad + 6 kursi Tiffany berpita",
+      "Welcome sign acrylic + lorong standing flower",
+      "Ambient warm spotlight & karpet area pelaminan"
     ]
   },
   {
-    id: "pkg-aqiqah-serene",
-    name: "Paket Aqiqah & Tasyakuran",
-    category: "Aqiqah",
-    price: 1350000,
+    id: "pkg-lamaran-royal",
+    name: "Paket Dekorasi Lamaran & Private Gathering",
+    category: "Wedding & Lamaran",
+    price: 1550000,
+    unitLabel: "/ acara",
     popular: false,
     tone: "tone-sky",
-    summary: "Nuansa lembut penuh doa dengan box bayi/sofa, backdrop nama anak, dan bunga pastel.",
+    photo: "https://images.unsplash.com/photo-1520854221256-17451cc331bf?auto=format&fit=crop&w=900&q=72",
+    summary: "Backdrop arch modern 3m dengan inisial custom, pencahayaan hangat, dan kursi tamu keluarga.",
     features: [
-      "Backdrop 3m + nama lengkap bayi",
-      "Box bayi rotan / sofa keluarga",
-      "Bunga lembut + properti lentera estetik",
-      "Bongkar pasang rapi oleh tim AD"
-    ]
-  },
-  {
-    id: "pkg-wedding-grand",
-    name: "Paket Wedding Grand AD Hall",
-    category: "Wedding",
-    price: 5800000,
-    popular: true,
-    tone: "tone-amber",
-    summary: "Dekorasi gedung/ballroom 6–8m lengkap dengan lorong jalan (aisle) dan photobooth.",
-    features: [
-      "Pelaminan 6–8m + sofa pengantin eksklusif",
-      "Lorong jalan karpet + 6 standing flower",
-      "Photobooth tamu 3m + welcome gate",
-      "Full lighting ambient + bunga segar melimpah"
-    ]
-  },
-  {
-    id: "addon-photobooth",
-    name: "Add-on Photobooth Corner",
-    category: "Add-on",
-    price: 750000,
-    popular: false,
-    tone: "tone-cobalt",
-    summary: "Area foto tamu dengan backdrop 2.5m, bangku taman/bench, dan properti tulisan.",
-    features: [
-      "Backdrop foto 2.5m senada tema utama",
-      "Bench kayu / kursi santai + bunga sudut",
-      "Papan nama acara & lampu tambahan"
+      "Backdrop lengkung 3m + custom tulisan acara / inisial",
+      "Rangkaian floral kiri-kanan + 2 lampu sorot warm white",
+      "2 Kursi utama + 20 Kursi Futura bercover untuk keluarga",
+      "Bongkar pasang bersih di rumah maupun restoran"
     ]
   }
 ];
 
+const CUSTOM_RENTAL_ITEMS = [
+  { id: "rent-futura", sku: "AD-CHR-01", name: "Kursi Futura + Cover Rapi", unit: "unit", step: 10, price: 15000, desc: "Min. kelipatan 10 kursi seminar/tamu" },
+  { id: "rent-tiffany", sku: "AD-FRN-01", name: "Kursi Tiffany / VIP Cushion", unit: "unit", step: 5, price: 45000, desc: "Kursi estetik Gala Dinner & VIP" },
+  { id: "rent-ibm", sku: "AD-TBL-01", name: "Meja IBM 180×45cm + Skirting", unit: "unit", step: 2, price: 75000, desc: "Meja seminar, rapat & registrasi" },
+  { id: "rent-round", sku: "AD-TBL-02", name: "Meja Bulat Banquet Ø160cm", unit: "unit", step: 2, price: 110000, desc: "Termasuk taplak meja jamuan" },
+  { id: "rent-sarnafil", sku: "AD-TNT-01", name: "Tenda Sarnafil / Kerucut 5×5m", unit: "unit", step: 1, price: 850000, desc: "Tenda booth pameran & bazar" },
+  { id: "rent-roder", sku: "AD-TNT-02", name: "Tenda Roder / Dekorasi VIP (25m²)", unit: "blok", step: 1, price: 1350000, desc: "Per blok 5×5m + plafon & flooring" },
+  { id: "rent-videotron", sku: "AD-LED-01", name: "LED Videotron P2.9 High-Res", unit: "m²", step: 2, price: 850000, desc: "Termasuk processor & operator" },
+  { id: "rent-proyektor", sku: "AD-PRJ-01", name: "Proyektor 5.000 Lumens + Screen", unit: "set", step: 1, price: 1250000, desc: "Layar Fastfold 2×3m + kabel HDMI" },
+  { id: "rent-stage", sku: "AD-BDR-01", name: "Panggung & Backdrop Custom", unit: "meter", step: 2, price: 450000, desc: "Panggung modular berkarpet / backdrop" },
+  { id: "rent-sound", sku: "AD-LGT-01", name: "Sound System & Stage Lighting", unit: "paket", step: 1, price: 1500000, desc: "Audio 3000W + Par LED & Moving Beam" }
+];
+
+const RENTAL_PRESETS = {
+  seminar: { "rent-futura": 100, "rent-ibm": 16, "rent-proyektor": 2, "rent-stage": 6, "rent-sound": 1 },
+  expo: { "rent-sarnafil": 4, "rent-videotron": 8, "rent-ibm": 8, "rent-futura": 40, "rent-sound": 1 },
+  concert: { "rent-videotron": 12, "rent-stage": 8, "rent-sound": 2, "rent-roder": 2, "rent-futura": 60 },
+  wedding: { "rent-tiffany": 80, "rent-round": 10, "rent-roder": 3, "rent-stage": 6, "rent-sound": 1 },
+  clear: {}
+};
+
+let customRentalQty = { ...RENTAL_PRESETS.seminar };
+
 const HERO_THEMES = {
-  royal: {
-    label: "Royal Blue & Gold",
-    title: "Backdrop Arch 3m",
-    sub: "Cobalt Blue + Aksen Emas Hangat",
-    note: "Cocok untuk Lamaran, Akad & Corporate",
-    bg: "linear-gradient(160deg, rgba(14,42,77,0.52), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=70') center/cover",
-    pkgId: "pkg-lamaran-royal"
+  corporate: {
+    label: "Corporate & Seminar",
+    title: "LED Videotron + Stage Conference",
+    sub: "Meja IBM, Kursi Futura, Proyektor & Sound",
+    note: "Favorit Konferensi, Raker & Seminar",
+    bg: "linear-gradient(160deg, rgba(6,19,38,0.45), rgba(6,19,38,0.82)), url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=72') center/cover",
+    pkgId: "pkg-corp-conference"
   },
-  sage: {
-    label: "Sage Garden",
-    title: "Garden Arch Natural",
-    sub: "Hijau Sage + Bunga Putih Bersih",
-    note: "Favorit untuk Akad Outdoor & Intimate",
-    bg: "linear-gradient(160deg, rgba(37,92,78,0.55), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=70') center/cover",
+  outdoor: {
+    label: "Tenda & Outdoor Expo",
+    title: "Tenda Roder & Booth Sarnafil",
+    sub: "Flooring Karpet, AC Standing & Pameran",
+    note: "Cocok untuk Bazar, Festival & Groundbreaking",
+    bg: "linear-gradient(160deg, rgba(14,62,92,0.45), rgba(6,19,38,0.82)), url('https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=900&q=72') center/cover",
+    pkgId: "pkg-tenda-roder"
+  },
+  gala: {
+    label: "Gala & Launching",
+    title: "Panggung Rigging & Banquet Hall",
+    sub: "Beam Lighting, Videotron & Round Table",
+    note: "Meriah untuk Awarding Night & Konser Mini",
+    bg: "linear-gradient(160deg, rgba(24,24,48,0.45), rgba(6,19,38,0.84)), url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=900&q=72') center/cover",
+    pkgId: "pkg-stage-concert"
+  },
+  wedding: {
+    label: "Wedding & Intimate",
+    title: "Pelaminan Elegan & Floral Hall",
+    sub: "Backdrop Custom, Kursi Tiffany & Warm Light",
+    note: "Tetap Tersedia untuk Akad, Resepsi & Lamaran",
+    bg: "linear-gradient(160deg, rgba(88,28,60,0.42), rgba(14,22,38,0.82)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=72') center/cover",
     pkgId: "pkg-wedding-akad"
-  },
-  pastel: {
-    label: "Pastel Romantic",
-    title: "Soft Pastel Backdrop",
-    sub: "Blush Pink + Lilac + Balon Organik",
-    note: "Manis untuk Ulang Tahun & Aqiqah",
-    bg: "linear-gradient(160deg, rgba(184,75,122,0.5), rgba(60,16,40,0.78)), url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=70') center/cover",
-    pkgId: "pkg-birthday-fun"
-  },
-  mono: {
-    label: "Modern Classic",
-    title: "Monochrome Minimalist",
-    sub: "Putih Bersih + Hitam Elegan + Spotlight",
-    note: "Tampilan bersih untuk Wedding Hall",
-    bg: "linear-gradient(160deg, rgba(27,36,50,0.55), rgba(8,12,20,0.82)), url('https://images.unsplash.com/photo-1478146059778-26028b07395a?auto=format&fit=crop&w=900&q=70') center/cover",
-    pkgId: "pkg-wedding-grand"
   }
 };
 
 const STEPS_DATA = [
   {
-    title: "Langkah 01 — Konsultasi & Pemilihan Tema",
-    text: "Pilih palet warna favorit di bagian hero (Royal Blue & Gold, Sage Garden, Pastel, atau Modern Classic) agar konsep acaramu terarah.",
-    cta: "Lihat Tema di Atas",
+    title: "Langkah 01 — Tentukan Konsep & Skala Event",
+    text: "Pilih fokus acara Anda (Corporate Conference, Pameran Tenda Outdoor, Gala Launching, atau Wedding) beserta kapasitas tamu.",
+    cta: "Lihat Konsep di Atas",
     target: "#beranda"
   },
   {
-    title: "Langkah 02 — Pilih Paket Dekorasi",
-    text: "Telusuri katalog paket Lamaran, Akad & Wedding, Ulang Tahun, atau Aqiqah dan klik Tambah ke Keranjang.",
-    cta: "Buka Katalog Paket",
+    title: "Langkah 02 — Pilih Paket Bundling Event",
+    text: "Telusuri paket lengkap Videotron LED, Proyektor, Tenda Roder/Sarnafil, Kursi & Meja IBM, hingga Dekorasi Pelaminan.",
+    cta: "Buka Katalog Event",
     target: "#katalog"
   },
   {
-    title: "Langkah 03 — Atur Ukuran & Add-On Custom",
-    text: "Gunakan Kalkulator Simulasi Biaya untuk mengatur lebar backdrop, jenis bunga, dan properti tambahan.",
-    cta: "Buka Simulasi Biaya",
+    title: "Langkah 03 — Rakit Sewa Alat Satuan (Custom)",
+    text: "Butuh 150 kursi, 20 meja IBM, 12 m² videotron, 2 proyektor, dan 3 tenda? Atur jumlah persisnya di Custom Rental Builder.",
+    cta: "Rakit Sewa Custom",
     target: "#simulasi"
   },
   {
-    title: "Langkah 04 — Checkout via WhatsApp Admin",
-    text: "Periksa keranjang, masukkan kode promo AMIBARU10, isi data acara, lalu lanjutkan checkout langsung ke WhatsApp Admin.",
+    title: "Langkah 04 — Checkout & Kunci Jadwal Armada",
+    text: "Cek ketersediaan tanggal acara secara instan, pakai kode promo aktif, dan konfirmasi booking via Sandbox atau WhatsApp Admin.",
     cta: "Buka Formulir Checkout",
     action: "checkout"
   },
   {
-    title: "Langkah 05 — Pantau Status & Hari-H Berkesan",
-    text: "Simpan Nomor Invoice Anda dan cek pembaruan status pemasangan secara privat menggunakan Nomor Invoice + Nomor WhatsApp.",
+    title: "Langkah 05 — Pantau Status & Loading Kru H-1",
+    text: "Tim teknis & logistik kami melakukan loading H-1, standby selama acara, serta Anda bisa mengecek status via Nomor Invoice + WA.",
     cta: "Cek Status Pesanan",
     target: "#riwayat"
   }
@@ -160,16 +264,16 @@ const STEPS_DATA = [
 
 const FAQS = [
   {
-    q: "Berapa minimal DP untuk mengunci tanggal acara?",
-    a: "Anda dapat memilih permintaan DP 30% saat checkout via WhatsApp Admin untuk mengunci tanggal. Detail pembayaran akan dikonfirmasi langsung oleh Admin, dan pelunasan dapat dilakukan H-1 atau setelah pemasangan selesai."
+    q: "Apakah bisa menyewa peralatan satuan seperti Kursi, Meja IBM, Videotron, atau Proyektor saja?",
+    a: "Sangat bisa! Gunakan fitur 'Custom Sewa Perlengkapan Event' di halaman ini untuk memilih jumlah kursi, meja IBM, m² videotron, proyektor, atau tenda sesuai kebutuhan lalu masukkan ke keranjang."
   },
   {
-    q: "Apakah warna bunga dan tulisan nama di backdrop bisa diubah?",
-    a: "Bisa. Pada formulir checkout tersedia pilihan nuansa warna dan kolom catatan untuk menulis nama pasangan/yang berulang tahun serta permintaan warna."
+    q: "Apakah sewa Videotron dan Proyektor sudah termasuk operator dan instalasi kabel?",
+    a: "Ya, seluruh penyewaan LED Videotron dan Proyektor 5.000 ANSI Lumens sudah termasuk konstruksi frame/screen, distribusi kabel HDMI, serta teknisi/operator standby."
   },
   {
-    q: "Kapan tim Ami Decoration melakukan pemasangan dan pembongkaran?",
-    a: "Pemasangan dilakukan H-1 malam atau 3–4 jam sebelum acara dimulai, lalu dibongkar kembali setelah acara selesai tanpa biaya tambahan bongkar."
+    q: "Kapan tim melakukan loading pemasangan tenda, panggung, dan perlengkapan event?",
+    a: "Untuk event skala besar (Tenda Roder, Panggung Rigging, Videotron), loading dimulai H-1 malam atau minimal 5–6 jam sebelum open gate agar gladi resik berjalan lancar."
   },
   {
     q: "Bagaimana cara memakai kode promo AMIBARU10?",
@@ -200,12 +304,12 @@ function getTenant() {
 
 function applyTenantBranding() {
   const t = getTenant();
-  document.title = `${t.brandName} (${t.shortCode || "AD"}) — Jasa Dekorasi Acara Profesional & Booking Online`;
+  document.title = `${t.brandName} (${t.shortCode || "AD"}) — Sewa Alat Event, Videotron, Tenda & Dekorasi`;
   if (el("promoCodeDisplay")) el("promoCodeDisplay").textContent = t.promoCode;
   if (el("promoPctDisplay")) el("promoPctDisplay").textContent = `${t.promoDiscountPct}%`;
   if (el("brandNameHeader")) el("brandNameHeader").textContent = t.brandName;
   if (el("brandTaglineHeader")) el("brandTaglineHeader").textContent = t.tagline;
-  if (el("heroEyebrow")) el("heroEyebrow").textContent = `${t.shortCode || "AD"} • Dekorasi Estetik, Rapi & Tepat Waktu`;
+  if (el("heroEyebrow")) el("heroEyebrow").textContent = `${t.shortCode || "AD"} • Event Production, Rental Alat & Dekorasi`;
   if (el("heroBrandHighlight")) el("heroBrandHighlight").textContent = t.brandName;
   if (el("footerBrandName")) el("footerBrandName").textContent = `${t.brandName} (${t.shortCode || "AD"})`;
   if (el("footerPromoCode")) el("footerPromoCode").textContent = t.promoCode;
@@ -227,7 +331,7 @@ let appliedPromo = loadJson(STORAGE_PROMO, null);
 let activeCategory = "Semua";
 let searchQuery = "";
 let sortMode = "featured";
-let selectedHeroTheme = "royal";
+let selectedHeroTheme = "corporate";
 let activeVerifiedLookup = null;
 
 const el = (id) => document.getElementById(id);
@@ -340,31 +444,34 @@ function renderCatalog() {
   }
 
   grid.innerHTML = items
-    .map(
-      (pkg) => `
+    .map((pkg) => {
+      const coverStyle = pkg.photo
+        ? `style="background: linear-gradient(180deg, rgba(6, 19, 38, 0.16), rgba(6, 19, 38, 0.86)), url('${pkg.photo}') center / cover no-repeat;"`
+        : "";
+      return `
       <article class="product-card">
-        <div class="product-cover ${pkg.tone}">
+        <div class="product-cover ${pkg.tone}" ${coverStyle}>
           <div class="badge-row">
-            <span class="cat-badge">${pkg.category}</span>
-            ${pkg.popular ? '<span class="pop-badge">Terlaris</span>' : ""}
+            <span class="cat-badge">${escapeHtml(pkg.category)}</span>
+            ${pkg.popular ? '<span class="pop-badge">Populer</span>' : ""}
           </div>
-          <p style="margin:14px 0 0; font-size:0.86rem; font-weight:600; color:#142236;">${pkg.summary}</p>
+          <p style="margin:14px 0 0; font-size:0.86rem; font-weight:600;">${escapeHtml(pkg.summary)}</p>
         </div>
         <div class="product-body">
-          <h3>${pkg.name}</h3>
-          <div class="product-price">${formatRp(pkg.price)}</div>
+          <h3>${escapeHtml(pkg.name)}</h3>
+          <div class="product-price">${formatRp(pkg.price)} <small>${escapeHtml(pkg.unitLabel || "")}</small></div>
           <ul class="product-features">
-            ${pkg.features.map((f) => `<li>${f}</li>`).join("")}
+            ${pkg.features.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}
           </ul>
           <div class="product-actions">
             <button type="button" class="btn btn-outline btn-sm" onclick="openDetailModal('${pkg.id}')">Detail</button>
             <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('${pkg.id}')">+ Keranjang</button>
-            <button type="button" class="btn btn-amber btn-sm" onclick="buyNow('${pkg.id}')">Checkout</button>
+            <button type="button" class="btn btn-amber btn-sm" onclick="buyNow('${pkg.id}')">Booking</button>
           </div>
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join("");
 }
 
@@ -523,25 +630,28 @@ function openDetailModal(pkgId) {
   const pkg = PACKAGES.find((p) => p.id === pkgId);
   if (!pkg) return;
 
+  const coverStyle = pkg.photo
+    ? `background: linear-gradient(180deg, rgba(6, 19, 38, 0.2), rgba(6, 19, 38, 0.88)), url('${pkg.photo}') center / cover no-repeat;`
+    : "";
   el("detailTitle").textContent = pkg.name;
   el("detailBody").innerHTML = `
-    <div class="product-cover ${pkg.tone}" style="border-radius:14px; margin-bottom:16px;">
-      <span class="cat-badge" style="width:fit-content;">${pkg.category}</span>
-      <h3 style="margin:12px 0 4px;">${pkg.name}</h3>
-      <div class="product-price" style="margin:0;">${formatRp(pkg.price)}</div>
+    <div class="product-cover ${pkg.tone}" style="border-radius:14px; margin-bottom:16px; ${coverStyle}">
+      <span class="cat-badge" style="width:fit-content;">${escapeHtml(pkg.category)}</span>
+      <h3 style="margin:12px 0 4px; color:#ffffff;">${escapeHtml(pkg.name)}</h3>
+      <div class="product-price" style="margin:0; color:#f6c453;">${formatRp(pkg.price)} <small style="color:#e2e8f0;">${escapeHtml(pkg.unitLabel || "")}</small></div>
     </div>
-    <p style="margin-top:0; color:var(--muted);">${pkg.summary}</p>
-    <h4 style="margin:14px 0 8px;">Fasilitas yang Didapat:</h4>
+    <p style="margin-top:0; color:var(--muted);">${escapeHtml(pkg.summary)}</p>
+    <h4 style="margin:14px 0 8px;">Spesifikasi &amp; Fasilitas Paket:</h4>
     <ul style="margin:0 0 16px; padding-left:20px; color:var(--ink);">
-      ${pkg.features.map((f) => `<li style="margin-bottom:6px;">${f}</li>`).join("")}
+      ${pkg.features.map((f) => `<li style="margin-bottom:6px;">${escapeHtml(f)}</li>`).join("")}
     </ul>
     <div class="field" style="margin-bottom:16px;">
-      <label for="detailThemeSelect">Pilih Nuansa Warna Dekorasi</label>
+      <label for="detailThemeSelect">Pilih Konsep Setup / Warna Cover</label>
       <select id="detailThemeSelect" class="input">
-        <option value="Royal Blue & Gold">Royal Blue &amp; Gold (AD Signature)</option>
-        <option value="Sage Garden">Sage Garden &amp; White</option>
-        <option value="Pastel Romantic">Pastel Pink &amp; Lilac</option>
-        <option value="Modern Classic">Modern Classic Monochrome</option>
+        <option value="Corporate Blue & Clean Stage">Corporate Blue &amp; Clean Stage</option>
+        <option value="Black & Gold VIP Gala">Black &amp; Gold VIP Gala</option>
+        <option value="Clean White Outdoor / Exhibition">Clean White Outdoor / Exhibition</option>
+        <option value="Elegant Wedding & Floral">Elegant Wedding &amp; Floral</option>
       </select>
     </div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -585,47 +695,110 @@ function openDetailModal(pkgId) {
   el("detailModal").classList.add("open");
 }
 
-/* Custom Calculator */
+/* Custom Event Equipment Rental Builder */
+function renderCustomRentalBuilder() {
+  const grid = el("customRentalGrid");
+  if (!grid) return;
+  grid.innerHTML = CUSTOM_RENTAL_ITEMS.map((item) => {
+    const qty = Number(customRentalQty[item.id]) || 0;
+    return `
+      <div class="rental-row ${qty > 0 ? "selected" : ""}">
+        <div class="rental-info">
+          <strong>${escapeHtml(item.name)}</strong>
+          <span>${formatRp(item.price)} / ${escapeHtml(item.unit)}</span>
+          <small>${escapeHtml(item.desc)}</small>
+        </div>
+        <div class="rental-stepper">
+          <button type="button" class="step-qty-btn" onclick="stepCustomRental('${item.id}', -${item.step})" aria-label="Kurangi ${escapeHtml(item.name)}">−</button>
+          <input
+            type="number"
+            min="0"
+            max="2000"
+            value="${qty}"
+            class="step-qty-input"
+            aria-label="Jumlah ${escapeHtml(item.name)}"
+            onchange="setCustomRentalQty('${item.id}', this.value)"
+          />
+          <button type="button" class="step-qty-btn" onclick="stepCustomRental('${item.id}', ${item.step})" aria-label="Tambah ${escapeHtml(item.name)}">+</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+window.stepCustomRental = (itemId, delta) => {
+  const curr = Number(customRentalQty[itemId]) || 0;
+  customRentalQty[itemId] = Math.max(0, curr + delta);
+  renderCustomRentalBuilder();
+  calculateCustom();
+};
+
+window.setCustomRentalQty = (itemId, val) => {
+  customRentalQty[itemId] = Math.max(0, Math.round(Number(val) || 0));
+  renderCustomRentalBuilder();
+  calculateCustom();
+};
+
 function calculateCustom() {
-  const eventSelect = el("calcEvent");
-  const basePrice = Number(eventSelect.value);
-  const eventLabel = eventSelect.options[eventSelect.selectedIndex].dataset.label;
-
-  const width = Number(el("calcWidth").value);
-  el("calcWidthLabel").textContent = `${width} Meter`;
-  const extraWidthCost = Math.max(0, width - 2) * 350000;
-
-  const flowerSelect = el("calcFlower");
-  const flowerCost = Number(flowerSelect.value);
-  const flowerLabel = flowerSelect.options[flowerSelect.selectedIndex].dataset.label;
+  const eventLabel = el("calcEvent") ? el("calcEvent").value : "Corporate Event";
+  const daysSelect = el("calcDays");
+  const days = daysSelect ? Number(daysSelect.value) || 1 : 1;
+  const dayMult = daysSelect ? Number(daysSelect.options[daysSelect.selectedIndex].dataset.mult) || 1 : 1;
 
   const areaSelect = el("calcArea");
-  const areaCost = Number(areaSelect.value);
-  const areaLabel = areaSelect.options[areaSelect.selectedIndex].dataset.label;
+  const areaCost = areaSelect ? Number(areaSelect.value) || 0 : 0;
+  const areaLabel = areaSelect ? areaSelect.options[areaSelect.selectedIndex].dataset.label : "Dalam Kota";
 
-  const addons = [];
-  let addonCost = 0;
-  document.querySelectorAll(".calc-addon:checked").forEach((chk) => {
-    addonCost += Number(chk.value);
-    addons.push(chk.dataset.name);
+  const chosenLines = [];
+  const bomNeeds = {};
+  let equipSubtotalPerDay = 0;
+
+  CUSTOM_RENTAL_ITEMS.forEach((item) => {
+    const qty = Number(customRentalQty[item.id]) || 0;
+    if (qty > 0) {
+      const sub = qty * item.price;
+      equipSubtotalPerDay += sub;
+      chosenLines.push({ ...item, qty, sub });
+      bomNeeds[item.sku] = (bomNeeds[item.sku] || 0) + qty;
+    }
   });
 
-  const total = basePrice + extraWidthCost + flowerCost + areaCost + addonCost;
-  el("calcTotalText").textContent = formatRp(total);
+  const equipTotal = Math.round(equipSubtotalPerDay * dayMult);
+  const total = equipTotal > 0 ? equipTotal + areaCost : 0;
+  if (el("calcTotalText")) el("calcTotalText").textContent = formatRp(total);
 
-  el("calcBreakdown").innerHTML = `
-    <div class="calc-row"><span>${eventLabel}</span><strong>${formatRp(basePrice)}</strong></div>
-    <div class="calc-row"><span>Backdrop ${width} Meter</span><strong>${formatRp(extraWidthCost)}</strong></div>
-    <div class="calc-row"><span>Bunga: ${flowerLabel}</span><strong>${formatRp(flowerCost)}</strong></div>
-    <div class="calc-row"><span>Area: ${areaLabel}</span><strong>${formatRp(areaCost)}</strong></div>
-    <div class="calc-row"><span>Add-on (${addons.length} item)</span><strong>${formatRp(addonCost)}</strong></div>
-  `;
+  if (el("calcBreakdown")) {
+    if (!chosenLines.length) {
+      el("calcBreakdown").innerHTML = `
+        <div style="opacity:0.85; font-size:0.86rem;">
+          Belum ada unit dipilih. Klik tombol <strong>+</strong> pada daftar alat di samping atau gunakan salah satu <strong>Preset Cepat</strong> di atas.
+        </div>
+      `;
+    } else {
+      el("calcBreakdown").innerHTML = `
+        ${chosenLines
+          .map(
+            (l) =>
+              `<div class="calc-row"><span>${escapeHtml(l.name)} (${l.qty} ${escapeHtml(l.unit)})</span><strong>${formatRp(l.sub)}</strong></div>`
+          )
+          .join("")}
+        ${
+          days > 1
+            ? `<div class="calc-row" style="color:#fde68a;"><span>Durasi ${days} Hari (×${dayMult})</span><strong>${formatRp(equipTotal)}</strong></div>`
+            : ""
+        }
+        <div class="calc-row"><span>Logistik: ${escapeHtml(areaLabel.split("(")[0].trim())}</span><strong>${formatRp(areaCost)}</strong></div>
+      `;
+    }
+  }
 
   return {
-    name: `Paket Custom ${eventLabel} (${width}m)`,
+    hasItems: chosenLines.length > 0,
+    name: `Custom Sewa Event — ${eventLabel} (${days} Hari)`,
     category: "Custom",
     price: total,
-    note: `${flowerLabel}, ${areaLabel}${addons.length ? ", + " + addons.join(", ") : ""}`
+    bomNeeds,
+    note: chosenLines.map((l) => `${l.name} ${l.qty} ${l.unit}`).join(", ") + (days > 1 ? ` [${days} Hari]` : "")
   };
 }
 
@@ -700,12 +873,12 @@ function openCheckoutModal() {
       </div>
 
       <div class="field">
-        <label for="eventTheme">Nuansa Warna Backdrop</label>
+        <label for="eventTheme">Konsep Event / Setup Warna</label>
         <select id="eventTheme" class="input">
-          <option value="Royal Blue & Gold">Royal Blue &amp; Gold (AD Signature)</option>
-          <option value="Sage Garden">Sage Garden &amp; White</option>
-          <option value="Pastel Romantic">Pastel Pink &amp; Lilac</option>
-          <option value="Modern Classic">Modern Classic Monochrome</option>
+          <option value="Corporate Blue & Clean Stage">Corporate Blue &amp; Clean Stage</option>
+          <option value="Black & Gold VIP Gala">Black &amp; Gold VIP Gala</option>
+          <option value="Clean White Outdoor / Exhibition">Clean White Outdoor / Exhibition</option>
+          <option value="Elegant Wedding & Floral">Elegant Wedding &amp; Floral</option>
         </select>
       </div>
 
@@ -1140,6 +1313,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderCart();
   renderOrders();
   renderFaqs();
+  renderCustomRentalBuilder();
   calculateCustom();
 
   document.querySelectorAll(".swatch-btn").forEach((btn) => {
@@ -1186,16 +1360,41 @@ document.addEventListener("DOMContentLoaded", () => {
     renderCatalog();
   };
 
-  ["calcEvent", "calcWidth", "calcFlower", "calcArea"].forEach((id) => {
-    el(id).oninput = calculateCustom;
-    el(id).onchange = calculateCustom;
+  document.querySelectorAll("[data-quick-cat]").forEach((chip) => {
+    chip.onclick = () => {
+      const targetCat = chip.dataset.quickCat;
+      activeCategory = targetCat;
+      document.querySelectorAll(".pill-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cat === targetCat);
+      });
+      renderCatalog();
+      el("katalog")?.scrollIntoView({ behavior: "smooth" });
+    };
   });
-  document.querySelectorAll(".calc-addon").forEach((chk) => {
-    chk.onchange = calculateCustom;
+
+  document.querySelectorAll("[data-rental-preset]").forEach((btn) => {
+    btn.onclick = () => {
+      const key = btn.dataset.rentalPreset;
+      customRentalQty = { ...(RENTAL_PRESETS[key] || {}) };
+      renderCustomRentalBuilder();
+      calculateCustom();
+      showToast(key === "clear" ? "Pilihan sewa dikosongkan." : "Preset kebutuhan event diterapkan!");
+    };
+  });
+
+  ["calcEvent", "calcDays", "calcArea"].forEach((id) => {
+    if (el(id)) {
+      el(id).oninput = calculateCustom;
+      el(id).onchange = calculateCustom;
+    }
   });
 
   el("addCustomToCartBtn").onclick = () => {
     const custom = calculateCustom();
+    if (!custom.hasItems || custom.price <= 0) {
+      showToast("Pilih minimal 1 perlengkapan event terlebih dahulu.");
+      return;
+    }
     addToCart(null, { ...custom, id: "custom-" + Date.now(), isCustom: true });
     openCartDrawer();
   };

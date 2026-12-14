@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ami Decoration (AD) — Jasa Dekorasi Acara Profesional &amp; Booking Online</title>
+  <title>Ami Event &amp; Decoration (AD) — Sewa Alat Event, Videotron, Tenda &amp; Dekorasi</title>
   <meta
     name="description"
-    content="Ami Decoration (AD): jasa dekorasi lamaran, akad, wedding, ulang tahun, aqiqah, dan event kantor dengan katalog interaktif, simulasi biaya, keranjang, dan checkout online."
+    content="Ami Event & Decoration (AD): persewaan perlengkapan event lengkap (Kursi, Meja IBM, Tenda Roder/Sarnafil, Videotron LED, Proyektor), produksi panggung corporate, hingga dekorasi wedding."
   />
   <meta
     http-equiv="Content-Security-Policy"
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -25,24 +25,24 @@
 </head>
 <body>
   <div class="promo-bar">
-    Promo Booking Bulan Ini: Gunakan kode <strong id="promoCodeDisplay">AMIBARU10</strong> untuk diskon <span id="promoPctDisplay">10%</span> semua paket dekorasi!
+    Promo Event Bulan Ini: Gunakan kode <strong id="promoCodeDisplay">AMIBARU10</strong> untuk diskon <span id="promoPctDisplay">10%</span> sewa perlengkapan event &amp; paket produksi!
     <button type="button" id="applyPromoQuickBtn">Pakai Kode</button>
   </div>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="#beranda" class="brand">
-        <img src="logo-ad.svg" alt="Logo AD Ami Decoration" class="brand-logo" />
+        <img src="logo-ad.svg" alt="Logo AD Ami Event & Decoration" class="brand-logo" />
         <div class="brand-text">
           <strong id="brandNameHeader">Ami Decoration</strong>
-          <span id="brandTaglineHeader">Event &amp; Backdrop Specialist</span>
+          <span id="brandTaglineHeader">Event Production &amp; Rental</span>
         </div>
       </a>
 
       <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#proses">Proses 01–05</a>
-        <a href="#katalog">Katalog Paket</a>
-        <a href="#simulasi">Simulasi Biaya</a>
+        <a href="#proses">Alur 01–05</a>
+        <a href="#katalog">Katalog Event</a>
+        <a href="#simulasi">Custom Sewa Alat</a>
         <a href="#konsultasi-ai">Asisten AI</a>
         <a href="#riwayat">Cek Pesanan</a>
         <a href="#faq">FAQ</a>
@@ -64,70 +64,110 @@
     <section class="hero" id="beranda">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow" id="heroEyebrow">AD • Dekorasi Estetik, Rapi &amp; Tepat Waktu</span>
+          <span class="eyebrow" id="heroEyebrow">AD • Event Production, Rental Alat &amp; Dekorasi</span>
           <h1>
-            Wujudkan Momen Spesial Bersama <span id="heroBrandHighlight">Ami Decoration</span>
+            Solusi Total Perlengkapan Event, Stage &amp; <span id="heroBrandHighlight">Ami Decoration</span>
           </h1>
           <p>
-            Dari lamaran intim, akad nikah, ulang tahun, hingga acara perusahaan — pilih paket dekorasi, atur nuansa warna, hitung estimasi biaya, dan lakukan checkout booking langsung dari satu halaman.
+            Sewa LED Videotron, Proyektor 5.000 Lumens, Tenda Roder &amp; Sarnafil, Meja IBM, Ratusan Kursi, Panggung Rigging, hingga Dekorasi Corporate Gathering &amp; Wedding — pilih paket siap pakai atau rakit kebutuhan satuan secara instan.
           </p>
+
+          <div class="hero-quick-chips" aria-label="Pintasan kategori peralatan event">
+            <button type="button" class="quick-chip" data-quick-cat="Visual & AV">🖥️ Videotron &amp; Proyektor</button>
+            <button type="button" class="quick-chip" data-quick-cat="Tenda & Outdoor">⛺ Tenda Roder &amp; Sarnafil</button>
+            <button type="button" class="quick-chip" data-quick-cat="Kursi & Meja">🪑 Kursi &amp; Meja IBM</button>
+            <button type="button" class="quick-chip" data-quick-cat="Corporate & Stage">🎤 Stage &amp; Seminar</button>
+            <button type="button" class="quick-chip" data-quick-cat="Wedding & Lamaran">💍 Wedding &amp; Intimate</button>
+          </div>
+
           <div class="hero-cta">
-            <a href="#katalog" class="btn btn-primary">Jelajahi Paket Dekorasi</a>
-            <a href="#simulasi" class="btn btn-outline">Hitung Biaya Custom</a>
+            <a href="#simulasi" class="btn btn-amber">⚡ Rakit Custom Sewa Alat</a>
+            <a href="#katalog" class="btn btn-outline">Lihat Paket Bundling</a>
           </div>
           <div class="hero-stats">
             <div class="stat-card">
-              <strong>350+</strong>
-              <span>Acara Sukses Terpasang</span>
+              <strong>500+</strong>
+              <span>Event Corporate, Expo &amp; Wedding</span>
+            </div>
+            <div class="stat-card">
+              <strong>1.000+ Unit</strong>
+              <span>Stok Kursi, Meja IBM, Tenda &amp; LED</span>
             </div>
             <div class="stat-card">
               <strong>DP 30%</strong>
-              <span>Kunci Tanggal Acara</span>
-            </div>
-            <div class="stat-card">
-              <strong>4.9 / 5</strong>
-              <span>Rating Kepuasan Klien</span>
+              <span>Kunci Jadwal &amp; Armada Kru</span>
             </div>
           </div>
         </div>
 
-        <aside class="hero-preview" aria-label="Pratinjau Nuansa Dekorasi">
-          <div class="preview-stage" id="heroStage" style="background: linear-gradient(160deg, rgba(14,42,77,0.52), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=70') center/cover;">
+        <aside class="hero-preview" aria-label="Pratinjau Konsep Event">
+          <div class="preview-stage" id="heroStage" style="background: linear-gradient(160deg, rgba(6,19,38,0.45), rgba(6,19,38,0.82)), url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=72') center/cover;">
             <div class="preview-top">
-              <span class="preview-tag" id="stageThemeLabel">Royal Blue &amp; Gold</span>
+              <span class="preview-tag" id="stageThemeLabel">Corporate &amp; Seminar</span>
               <img src="logo-ad.svg" alt="AD" width="38" height="38" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.8);" />
             </div>
             <div class="preview-arch">
-              <strong id="stageTitle">Backdrop Arch 3m</strong>
-              <span id="stageSub">Bunga Premium + Warm Spotlight</span>
+              <strong id="stageTitle">LED Videotron + Stage Conference</strong>
+              <span id="stageSub">Meja IBM, Kursi Futura, Proyektor &amp; Sound</span>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <small id="stageNote">Cocok untuk Lamaran &amp; Akad</small>
+              <small id="stageNote">Favorit Konferensi, Raker &amp; Seminar</small>
               <button type="button" class="btn btn-amber btn-sm" id="heroOrderThemeBtn">
-                Pilih Tema Ini
+                Lihat Paket Ini
               </button>
             </div>
           </div>
 
-          <div class="theme-swatches" role="group" aria-label="Pilih tema warna dekorasi">
-            <button type="button" class="swatch-btn active" data-theme="royal">
-              <span class="swatch-dot" style="background: linear-gradient(135deg, #1c5fad, #ffd043);"></span>
-              Royal Blue &amp; Gold
+          <div class="theme-swatches" role="group" aria-label="Pilih konsep acara">
+            <button type="button" class="swatch-btn active" data-theme="corporate">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #1d6bf3, #38bdf8);"></span>
+              Corporate &amp; Seminar
             </button>
-            <button type="button" class="swatch-btn" data-theme="sage">
-              <span class="swatch-dot" style="background: linear-gradient(135deg, #2f6f5e, #d9e7dc);"></span>
-              Sage Garden
+            <button type="button" class="swatch-btn" data-theme="outdoor">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #0ea5e9, #f6c453);"></span>
+              Tenda &amp; Outdoor Expo
             </button>
-            <button type="button" class="swatch-btn" data-theme="pastel">
-              <span class="swatch-dot" style="background: linear-gradient(135deg, #c95b8b, #fbd7e6);"></span>
-              Pastel Romantic
+            <button type="button" class="swatch-btn" data-theme="gala">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #1e293b, #f59e0b);"></span>
+              Gala &amp; Launching
             </button>
-            <button type="button" class="swatch-btn" data-theme="mono">
-              <span class="swatch-dot" style="background: linear-gradient(135deg, #1f2937, #e5e7eb);"></span>
-              Modern Classic
+            <button type="button" class="swatch-btn" data-theme="wedding">
+              <span class="swatch-dot" style="background: linear-gradient(135deg, #be185d, #fbcfe8);"></span>
+              Wedding &amp; Intimate
             </button>
           </div>
         </aside>
+      </div>
+    </section>
+
+    <!-- Highlight Equipment Strip -->
+    <section class="equip-strip" aria-label="Kategori peralatan utama">
+      <div class="container equip-strip-grid">
+        <button type="button" class="equip-tile" data-quick-cat="Visual & AV">
+          <div class="equip-tile-icon">🖥️</div>
+          <strong>LED Videotron</strong>
+          <span>Indoor P2.9 &amp; Outdoor per m² + Operator</span>
+        </button>
+        <button type="button" class="equip-tile" data-quick-cat="Visual & AV">
+          <div class="equip-tile-icon">📽️</div>
+          <strong>Proyektor &amp; Screen</strong>
+          <span>5.000 ANSI Lumens + Fastfold 2x3m / 3x4m</span>
+        </button>
+        <button type="button" class="equip-tile" data-quick-cat="Tenda & Outdoor">
+          <div class="equip-tile-icon">⛺</div>
+          <strong>Tenda Event</strong>
+          <span>Tenda Roder, Sarnafil Bazar &amp; Plafon VIP</span>
+        </button>
+        <button type="button" class="equip-tile" data-quick-cat="Kursi & Meja">
+          <div class="equip-tile-icon">🪑</div>
+          <strong>Kursi &amp; Meja IBM</strong>
+          <span>Futura, Tiffany, Meja IBM &amp; Round Table</span>
+        </button>
+        <button type="button" class="equip-tile" data-quick-cat="Wedding & Lamaran">
+          <div class="equip-tile-icon">✨</div>
+          <strong>Stage &amp; Wedding</strong>
+          <span>Panggung Rigging, Backdrop &amp; Pelaminan</span>
+        </button>
       </div>
     </section>
 
@@ -158,11 +198,11 @@
             <div>
               <div class="step-num">01</div>
               <div class="step-divider"></div>
-              <h3 class="step-title">Konsultasi &amp; Tema</h3>
-              <div class="step-icon-circle">🎨</div>
-              <p class="step-desc">Tentukan jenis acara, nuansa warna, serta ukuran ruang lokasi.</p>
+              <h3 class="step-title">Konsep &amp; Venue</h3>
+              <div class="step-icon-circle">🎯</div>
+              <p class="step-desc">Tentukan skala event indoor/outdoor, jumlah peserta, &amp; layout venue.</p>
             </div>
-            <span class="step-cta">Lihat Panduan</span>
+            <span class="step-cta">Lihat Konsep</span>
           </button>
 
           <button type="button" class="step-col yellow" data-step="1">
@@ -170,8 +210,8 @@
               <div class="step-num">02</div>
               <div class="step-divider"></div>
               <h3 class="step-title">Pilih Paket</h3>
-              <div class="step-icon-circle">✨</div>
-              <p class="step-desc">Bandingkan paket Lamaran, Wedding, Birthday, atau Corporate.</p>
+              <div class="step-icon-circle">🖥️</div>
+              <p class="step-desc">Pilih paket Seminar, Videotron, Tenda, Kursi/Meja IBM, atau Wedding.</p>
             </div>
             <span class="step-cta">Buka Katalog</span>
           </button>
@@ -180,11 +220,11 @@
             <div>
               <div class="step-num">03</div>
               <div class="step-divider"></div>
-              <h3 class="step-title">Atur Add-On</h3>
-              <div class="step-icon-circle">🛠️</div>
-              <p class="step-desc">Tambahkan welcome sign, kursi tiffany, lighting, atau bunga segar.</p>
+              <h3 class="step-title">Custom Satuan</h3>
+              <div class="step-icon-circle">🪑</div>
+              <p class="step-desc">Atur jumlah kursi, meja IBM, m² videotron, proyektor, &amp; tenda sesuai kebutuhan.</p>
             </div>
-            <span class="step-cta">Hitung Custom</span>
+            <span class="step-cta">Rakit Custom</span>
           </button>
 
           <button type="button" class="step-col yellow" data-step="3">
@@ -227,19 +267,19 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Katalog Paket &amp; Properti Dekorasi</h2>
-            <p>Pilih paket favorit Anda, lihat detail fasilitas, masukkan ke keranjang, atau langsung checkout.</p>
+            <h2>Katalog Produksi Event, Sewa Alat &amp; Dekorasi</h2>
+            <p>Pilih paket siap pakai untuk Corporate Event, Videotron &amp; Proyektor, Tenda, Kursi &amp; Meja IBM, hingga Wedding.</p>
           </div>
         </div>
 
         <div class="catalog-controls">
           <div class="filter-pills" role="tablist" aria-label="Filter kategori paket">
             <button type="button" class="pill-btn active" data-cat="Semua">Semua</button>
-            <button type="button" class="pill-btn" data-cat="Lamaran">Lamaran</button>
-            <button type="button" class="pill-btn" data-cat="Wedding">Akad &amp; Wedding</button>
-            <button type="button" class="pill-btn" data-cat="Ulang Tahun">Ulang Tahun</button>
-            <button type="button" class="pill-btn" data-cat="Aqiqah">Aqiqah &amp; Syukuran</button>
-            <button type="button" class="pill-btn" data-cat="Add-on">Add-on Properti</button>
+            <button type="button" class="pill-btn" data-cat="Corporate & Stage">Corporate &amp; Stage</button>
+            <button type="button" class="pill-btn" data-cat="Visual & AV">Videotron &amp; Proyektor</button>
+            <button type="button" class="pill-btn" data-cat="Tenda & Outdoor">Tenda &amp; Outdoor</button>
+            <button type="button" class="pill-btn" data-cat="Kursi & Meja">Kursi &amp; Meja IBM</button>
+            <button type="button" class="pill-btn" data-cat="Wedding & Lamaran">Wedding &amp; Lamaran</button>
           </div>
 
           <div class="search-sort">
@@ -247,8 +287,8 @@
               type="search"
               id="searchInput"
               class="input"
-              placeholder="Cari paket atau item..."
-              aria-label="Cari paket dekorasi"
+              placeholder="Cari videotron, meja IBM, tenda, kursi..."
+              aria-label="Cari perlengkapan event"
             />
             <select id="sortSelect" class="input" aria-label="Urutkan paket">
               <option value="featured">Urutkan: Rekomendasi</option>
@@ -262,97 +302,85 @@
       </div>
     </section>
 
-    <!-- Custom Calculator -->
+    <!-- Custom Event Equipment Rental Builder -->
     <section class="section" id="simulasi">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Simulasi &amp; Paket Dekorasi Custom</h2>
-            <p>Rancang spesifikasi dekorasi Anda sendiri dan tambahkan langsung ke keranjang checkout.</p>
+            <h2>Custom Sewa Perlengkapan Event &amp; Dekorasi</h2>
+            <p>Pilih dan atur sendiri jumlah Kursi, Meja IBM, Tenda, Videotron (m²), Proyektor, hingga Panggung sesuai skala acara Anda.</p>
           </div>
+        </div>
+
+        <div class="preset-bar" aria-label="Template cepat kebutuhan event">
+          <button type="button" class="preset-chip" data-rental-preset="seminar">⚡ Preset Seminar (100 Kursi + 15 Meja IBM + Proyektor)</button>
+          <button type="button" class="preset-chip" data-rental-preset="expo">⚡ Preset Expo Outdoor (Tenda + Videotron 8m² + Meja)</button>
+          <button type="button" class="preset-chip" data-rental-preset="concert">⚡ Preset Launching &amp; Stage (Videotron 12m² + Rigging + Sound)</button>
+          <button type="button" class="preset-chip" data-rental-preset="wedding">⚡ Preset Wedding &amp; Gala (Kursi Tiffany + Round Table + Dekor)</button>
+          <button type="button" class="preset-chip" data-rental-preset="clear">↺ Kosongkan Pilihan</button>
         </div>
 
         <div class="calc-grid">
           <div class="panel-card">
             <div class="form-grid">
               <div class="field">
-                <label for="calcEvent">Jenis Acara</label>
+                <label for="calcEvent">Kategori Acara</label>
                 <select id="calcEvent" class="input">
-                  <option value="1250000" data-label="Lamaran Intim">Lamaran Intim (Base Rp 1.250.000)</option>
-                  <option value="2400000" data-label="Akad / Resepsi">Akad / Resepsi (Base Rp 2.400.000)</option>
-                  <option value="1100000" data-label="Ulang Tahun / Sweet 17">Ulang Tahun / Sweet 17 (Base Rp 1.100.000)</option>
-                  <option value="1500000" data-label="Aqiqah &amp; Tasyakuran">Aqiqah &amp; Tasyakuran (Base Rp 1.500.000)</option>
-                  <option value="2100000" data-label="Corporate / Launching">Corporate / Launching (Base Rp 2.100.000)</option>
+                  <option value="Corporate Seminar / Raker">Corporate Seminar / Raker</option>
+                  <option value="Exhibition / Bazar Outdoor">Exhibition / Bazar Outdoor</option>
+                  <option value="Product Launching / Gala Dinner">Product Launching / Gala Dinner</option>
+                  <option value="Konser / Pentas Seni / Kampus">Konser / Pentas Seni / Kampus</option>
+                  <option value="Wedding / Lamaran / Social Event">Wedding / Lamaran / Social Event</option>
                 </select>
               </div>
 
               <div class="field">
-                <label for="calcWidth">Lebar Backdrop (<span id="calcWidthLabel">3 Meter</span>)</label>
-                <input type="range" id="calcWidth" min="2" max="8" step="1" value="3" />
-              </div>
-
-              <div class="field">
-                <label for="calcFlower">Jenis Rangkaian Bunga</label>
-                <select id="calcFlower" class="input">
-                  <option value="0" data-label="Artificial Premium">Artificial Premium (Termasuk)</option>
-                  <option value="550000" data-label="Mix Fresh &amp; Artificial">Mix Fresh &amp; Artificial (+Rp 550.000)</option>
-                  <option value="1300000" data-label="Full Fresh Flowers">Full Fresh Flowers (+Rp 1.300.000)</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="calcArea">Area Pemasangan</label>
-                <select id="calcArea" class="input">
-                  <option value="0" data-label="Dalam Kota">Dalam Kota (Gratis Transport)</option>
-                  <option value="250000" data-label="Pinggiran Kota">Pinggiran Kota (+Rp 250.000)</option>
-                  <option value="500000" data-label="Luar Kota Terdekat">Luar Kota Terdekat (+Rp 500.000)</option>
+                <label for="calcDays">Durasi Sewa Acara</label>
+                <select id="calcDays" class="input">
+                  <option value="1" data-mult="1">1 Hari Acara (Harga Normal)</option>
+                  <option value="2" data-mult="1.8">2 Hari Acara (Hemat 20% Hari ke-2)</option>
+                  <option value="3" data-mult="2.5">3 Hari Acara (Paket Expo Hemat)</option>
+                  <option value="5" data-mult="3.8">5 Hari Acara (Weekly Corporate Rate)</option>
                 </select>
               </div>
 
               <div class="field full">
-                <label>Tambahan Properti &amp; Efek</label>
-                <div class="addon-checks">
-                  <label class="check-tile">
-                    <input type="checkbox" class="calc-addon" value="250000" data-name="Welcome Sign Acrylic + Stand" />
-                    Welcome Sign Acrylic (+Rp 250rb)
-                  </label>
-                  <label class="check-tile">
-                    <input type="checkbox" class="calc-addon" value="300000" data-name="4 Kursi Tiffany + Meja" />
-                    4 Kursi Tiffany + Meja (+Rp 300rb)
-                  </label>
-                  <label class="check-tile">
-                    <input type="checkbox" class="calc-addon" value="200000" data-name="Ambient Spotlight &amp; Fairy Light" />
-                    Spotlight &amp; Fairy Light (+Rp 200rb)
-                  </label>
-                  <label class="check-tile">
-                    <input type="checkbox" class="calc-addon" value="350000" data-name="Balon Garland Organik" />
-                    Balon Garland Organik (+Rp 350rb)
-                  </label>
-                </div>
+                <label for="calcArea">Area Pengiriman &amp; Instalasi Kru</label>
+                <select id="calcArea" class="input">
+                  <option value="0" data-label="Dalam Kota (Gratis Ongkir &amp; Bongkar Pasang)">Dalam Kota (Gratis Transport &amp; Instalasi)</option>
+                  <option value="350000" data-label="Pinggiran Kota / Bodetabek">Pinggiran Kota / Sekitar (+Rp 350.000 Armada Truk)</option>
+                  <option value="750000" data-label="Luar Kota Terdekat">Luar Kota Terdekat (+Rp 750.000 Armada Truk &amp; Kru)</option>
+                </select>
               </div>
             </div>
+
+            <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong style="font-size:0.95rem; color:var(--navy);">Pilih Jumlah Unit Perlengkapan Event:</strong>
+              <small style="color:var(--muted);">Klik tombol + / - atau ketik angka langsung</small>
+            </div>
+            <div class="rental-items-grid" id="customRentalGrid"></div>
           </div>
 
           <aside class="calc-summary">
-            <h3>Estimasi Paket Custom AD</h3>
-            <p style="margin:0; opacity:0.86; font-size:0.9rem;">Total dihitung otomatis sesuai pilihan Anda.</p>
-            <div class="calc-total" id="calcTotalText">Rp 1.600.000</div>
+            <h3>Ringkasan Custom Sewa Event</h3>
+            <p style="margin:0; opacity:0.86; font-size:0.88rem;">Estimasi dihitung otomatis berdasarkan item &amp; durasi hari.</p>
+            <div class="calc-total" id="calcTotalText">Rp 0</div>
             <div class="calc-breakdown" id="calcBreakdown"></div>
             <button type="button" class="btn btn-amber" id="addCustomToCartBtn" style="width:100%;">
-              + Masukkan ke Keranjang &amp; Checkout
+              + Masukkan Rincian Ini ke Keranjang
             </button>
           </aside>
         </div>
       </div>
     </section>
 
-    <!-- Asisten AI Konsultasi Dekorasi -->
+    <!-- Asisten AI Konsultasi Event & Dekorasi -->
     <section class="section" id="konsultasi-ai">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Asisten Konsultasi AI Dekorasi</h2>
-            <p>Masukkan jenis acara, budget, dan konsep impian Anda untuk mendapatkan rekomendasi paket secara instan.</p>
+            <h2>Asisten AI Perencana Event &amp; Sewa Alat</h2>
+            <p>Masukkan jenis event, estimasi budget, dan jumlah peserta untuk rekomendasi paket produksi atau sewa alat paling efisien.</p>
           </div>
           <span class="cat-badge" id="aiEngineStatusBadge" style="border:1px solid var(--border);">AI Smart Engine Ready</span>
         </div>
@@ -360,30 +388,31 @@
         <div class="calc-grid">
           <form id="aiAdvisorForm" class="panel-card form-grid">
             <div class="field">
-              <label for="aiEventType">Jenis Acara</label>
+              <label for="aiEventType">Jenis Event</label>
               <select id="aiEventType" class="input">
-                <option value="Lamaran">Lamaran / Tunangan</option>
-                <option value="Wedding">Akad &amp; Resepsi Wedding</option>
-                <option value="Ulang Tahun">Ulang Tahun / Sweet 17</option>
-                <option value="Aqiqah">Aqiqah &amp; Tasyakuran</option>
+                <option value="Corporate & Stage">Seminar / Conference / Raker</option>
+                <option value="Visual & AV">Sewa Videotron / Proyektor / Launching</option>
+                <option value="Tenda & Outdoor">Pameran Outdoor / Bazar / Tenda</option>
+                <option value="Kursi & Meja">Persewaan Kursi &amp; Meja IBM Massal</option>
+                <option value="Wedding & Lamaran">Wedding / Akad / Lamaran</option>
               </select>
             </div>
             <div class="field">
               <label for="aiBudget">Estimasi Budget (Rp)</label>
-              <input id="aiBudget" type="number" min="500000" step="50000" value="2000000" class="input" required />
+              <input id="aiBudget" type="number" min="500000" step="50000" value="3500000" class="input" required />
             </div>
             <div class="field">
-              <label for="aiStylePref">Preferensi Tema Warna</label>
+              <label for="aiStylePref">Konsep / Setup Utama</label>
               <select id="aiStylePref" class="input">
-                <option value="Royal Blue &amp; Gold">Royal Blue &amp; Gold</option>
-                <option value="Sage Garden">Sage Garden &amp; White</option>
-                <option value="Pastel Romantic">Pastel Pink &amp; Lilac</option>
-                <option value="Modern Classic">Modern Classic Monochrome</option>
+                <option value="Corporate Conference &amp; LED Stage">Corporate Conference &amp; LED Stage</option>
+                <option value="Outdoor Tent &amp; Exhibition">Outdoor Tent &amp; Exhibition</option>
+                <option value="Banquet Gala &amp; Stage Lighting">Banquet Gala &amp; Stage Lighting</option>
+                <option value="Elegant Wedding &amp; Intimate Floral">Elegant Wedding &amp; Intimate Floral</option>
               </select>
             </div>
             <div class="field">
-              <label for="aiQuestion">Kebutuhan Khusus (Opsional)</label>
-              <input id="aiQuestion" class="input" placeholder="Contoh: Ruang indoor 4 meter, tamu 80 orang" />
+              <label for="aiQuestion">Detail Peserta / Kebutuhan Alat (Opsional)</label>
+              <input id="aiQuestion" class="input" placeholder="Contoh: 150 peserta seminar, butuh meja IBM &amp; videotron" />
             </div>
             <div class="field full">
               <button type="submit" class="btn btn-primary" id="aiSubmitBtn">✨ Minta Rekomendasi AI</button>

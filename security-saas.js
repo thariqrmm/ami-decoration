@@ -11,9 +11,9 @@
   const PRESET_TENANTS = {
     "ami-decoration": {
       tenantId: "ami-decoration",
-      brandName: "Ami Decoration",
+      brandName: "Ami Event & Decoration",
       shortCode: "AD",
-      tagline: "Event & Backdrop Specialist",
+      tagline: "Event Production, Rental & Decoration",
       whatsapp: "628211627319",
       promoCode: "AMIBARU10",
       promoDiscountPct: 10,

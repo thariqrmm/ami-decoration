@@ -12,6 +12,39 @@ const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
 /* Mapping paket CRM ke kebutuhan persediaan ERP (Bill of Materials) */
 const PACKAGE_BOM = {
+  "pkg-corp-conference": [
+    { sku: "AD-BDR-01", qty: 1 },
+    { sku: "AD-PRJ-01", qty: 2 },
+    { sku: "AD-TBL-01", qty: 15 },
+    { sku: "AD-CHR-01", qty: 100 }
+  ],
+  "pkg-videotron-p29": [
+    { sku: "AD-LED-01", qty: 8 }
+  ],
+  "pkg-proyektor-5000": [
+    { sku: "AD-PRJ-01", qty: 1 }
+  ],
+  "pkg-tenda-roder": [
+    { sku: "AD-TNT-02", qty: 6 },
+    { sku: "AD-LGT-01", qty: 4 }
+  ],
+  "pkg-tenda-sarnafil": [
+    { sku: "AD-TNT-01", qty: 3 },
+    { sku: "AD-TBL-01", qty: 3 },
+    { sku: "AD-CHR-01", qty: 6 }
+  ],
+  "pkg-kursi-ibm": [
+    { sku: "AD-CHR-01", qty: 100 },
+    { sku: "AD-TBL-01", qty: 20 }
+  ],
+  "pkg-gala-banquet": [
+    { sku: "AD-TBL-02", qty: 10 },
+    { sku: "AD-FRN-01", qty: 80 }
+  ],
+  "pkg-stage-concert": [
+    { sku: "AD-BDR-02", qty: 1 },
+    { sku: "AD-LGT-01", qty: 6 }
+  ],
   "pkg-lamaran-royal": [
     { sku: "AD-BDR-01", qty: 1 },
     { sku: "AD-FLW-01", qty: 1 },
@@ -47,33 +80,40 @@ const PACKAGE_BOM = {
   ],
   default: [
     { sku: "AD-BDR-01", qty: 1 },
-    { sku: "AD-FLW-01", qty: 1 },
     { sku: "AD-LGT-01", qty: 2 }
   ]
 };
 
 const DEFAULT_ERP = {
   inventory: [
-    { id: "inv-1", sku: "AD-BDR-01", name: "Backdrop Arch Modular 3m (Biru/Putih)", category: "Backdrop", qty: 4, inUse: 0, min: 2, unit: "set", cost: 1850000 },
-    { id: "inv-2", sku: "AD-BDR-02", name: "Backdrop Pelaminan 6m + Panggung", category: "Backdrop", qty: 2, inUse: 0, min: 1, unit: "set", cost: 4500000 },
-    { id: "inv-3", sku: "AD-FLW-01", name: "Set Bunga Artificial Premium (Putih/Gold)", category: "Bunga", qty: 8, inUse: 0, min: 3, unit: "paket", cost: 420000 },
-    { id: "inv-4", sku: "AD-FRN-01", name: "Kursi Tiffany Gold + Bantalan", category: "Furnitur", qty: 18, inUse: 0, min: 10, unit: "unit", cost: 260000 },
-    { id: "inv-5", sku: "AD-LGT-01", name: "Lampu Sorot Warm White LED 50W", category: "Lighting", qty: 10, inUse: 0, min: 4, unit: "unit", cost: 190000 },
-    { id: "inv-6", sku: "AD-BLN-01", name: "Paket Balon Organik Pastel & Cobalt", category: "Consumable", qty: 2, inUse: 0, min: 4, unit: "pak", cost: 95000 }
+    { id: "inv-led", sku: "AD-LED-01", name: "Panel LED Videotron Indoor P2.9 High-Res", category: "Visual & AV", qty: 24, inUse: 0, min: 8, unit: "m²", cost: 4800000 },
+    { id: "inv-prj", sku: "AD-PRJ-01", name: "Proyektor 5.000 ANSI Lumens + Fastfold Screen", category: "Visual & AV", qty: 6, inUse: 0, min: 2, unit: "set", cost: 8500000 },
+    { id: "inv-chr", sku: "AD-CHR-01", name: "Kursi Futura Original + Cover Ketat", category: "Furnitur", qty: 350, inUse: 0, min: 100, unit: "unit", cost: 285000 },
+    { id: "inv-ibm", sku: "AD-TBL-01", name: "Meja IBM Seminar 180×45cm + Skirting", category: "Furnitur", qty: 50, inUse: 0, min: 15, unit: "unit", cost: 780000 },
+    { id: "inv-rnd", sku: "AD-TBL-02", name: "Meja Bulat Banquet Ø160cm + Tablecloth", category: "Furnitur", qty: 20, inUse: 0, min: 6, unit: "unit", cost: 950000 },
+    { id: "inv-srf", sku: "AD-TNT-01", name: "Tenda Sarnafil / Kerucut Aluminium 5×5m", category: "Tenda & Panggung", qty: 8, inUse: 0, min: 3, unit: "unit", cost: 6500000 },
+    { id: "inv-rdr", sku: "AD-TNT-02", name: "Tenda Roder / Dekorasi VIP (Blok 25m²)", category: "Tenda & Panggung", qty: 8, inUse: 0, min: 2, unit: "blok", cost: 9200000 },
+    { id: "inv-1", sku: "AD-BDR-01", name: "Panggung & Backdrop Modular 3–6m", category: "Backdrop", qty: 6, inUse: 0, min: 2, unit: "set", cost: 1850000 },
+    { id: "inv-2", sku: "AD-BDR-02", name: "Stage Rigging & Pelaminan Grand 6–8m", category: "Backdrop", qty: 3, inUse: 0, min: 1, unit: "set", cost: 4500000 },
+    { id: "inv-3", sku: "AD-FLW-01", name: "Set Dekorasi Floral & Taman Panggung", category: "Bunga", qty: 8, inUse: 0, min: 3, unit: "paket", cost: 420000 },
+    { id: "inv-4", sku: "AD-FRN-01", name: "Kursi Tiffany VIP + Cushion", category: "Furnitur", qty: 120, inUse: 0, min: 30, unit: "unit", cost: 320000 },
+    { id: "inv-5", sku: "AD-LGT-01", name: "Paket Stage Lighting Par LED & Moving Beam", category: "Lighting", qty: 12, inUse: 0, min: 4, unit: "unit", cost: 890000 },
+    { id: "inv-6", sku: "AD-BLN-01", name: "Paket Gate & Consumable Event", category: "Consumable", qty: 2, inUse: 0, min: 4, unit: "pak", cost: 95000 }
   ],
   ledger: [
-    { id: "tx-1", date: "2026-11-28", type: "income", category: "Pelunasan Acara", note: "Pelunasan Lamaran Bpk. Hendra", amount: 1450000 },
-    { id: "tx-2", date: "2026-11-29", type: "expense", category: "Kru & Pemasangan", note: "Fee 3 kru pemasangan & bongkar", amount: 450000 },
-    { id: "tx-3", date: "2026-11-30", type: "expense", category: "Transportasi", note: "Sewa pickup & BBM pengiriman", amount: 180000 }
+    { id: "tx-1", date: "2026-11-28", type: "income", category: "Pelunasan Acara", note: "Pelunasan Seminar & Sewa Videotron PT Nusantara", amount: 6800000 },
+    { id: "tx-2", date: "2026-11-29", type: "expense", category: "Kru & Pemasangan", note: "Fee 5 kru teknis rigging, tenda & operator LED", amount: 950000 },
+    { id: "tx-3", date: "2026-11-30", type: "expense", category: "Transportasi", note: "Armada truk engkel pengiriman meja IBM & kursi", amount: 350000 }
   ],
   syncLog: []
 };
 
 const DEFAULT_SCM = {
   suppliers: [
-    { id: "sup-1", name: "Florist Segar Nusantara", category: "Bunga Segar & Artificial", phone: "081288901122", leadDays: 1, city: "Bandung" },
-    { id: "sup-2", name: "Kreasi Acrylic & Print AD", category: "Percetakan Acrylic & Banner", phone: "081344556677", leadDays: 2, city: "Jakarta" },
-    { id: "sup-3", name: "Sentral Pesta & Balon", category: "Balon & Party Supplies", phone: "085711223344", leadDays: 2, city: "Tangerang" }
+    { id: "sup-av", name: "Mitra Visual LED & Pro Audio", category: "Visual & AV (Videotron/Proyektor)", phone: "081122334455", leadDays: 1, city: "Jakarta" },
+    { id: "sup-tnt", name: "Karya Tenda & Rigging Nusantara", category: "Tenda & Panggung", phone: "081299887711", leadDays: 2, city: "Bekasi" },
+    { id: "sup-1", name: "Florist & Dekorasi Segar Nusantara", category: "Bunga Segar & Artificial", phone: "081288901122", leadDays: 1, city: "Bandung" },
+    { id: "sup-3", name: "Sentral Perlengkapan Event & Consumable", category: "Consumable & Party Supplies", phone: "085711223344", leadDays: 2, city: "Tangerang" }
   ],
   purchaseOrders: [
     { id: "PO-2611-01", date: "2026-11-29", supplierId: "sup-3", supplierName: "Sentral Pesta & Balon", itemId: "inv-6", itemName: "Paket Balon Organik Pastel & Cobalt", qty: 5, unitCost: 95000, total: 475000, status: "Dipesan" }
@@ -94,6 +134,11 @@ function normalizeErp(raw) {
   data.inventory = Array.isArray(data.inventory)
     ? data.inventory.map((i) => ({ ...i, inUse: Number(i.inUse) || 0 }))
     : structuredClone(DEFAULT_ERP.inventory);
+  DEFAULT_ERP.inventory.forEach((defItem) => {
+    if (!data.inventory.some((i) => i.sku === defItem.sku)) {
+      data.inventory.unshift(structuredClone(defItem));
+    }
+  });
   data.ledger = Array.isArray(data.ledger) ? data.ledger : structuredClone(DEFAULT_ERP.ledger);
   data.syncLog = Array.isArray(data.syncLog) ? data.syncLog : [];
   return data;
@@ -102,6 +147,11 @@ function normalizeErp(raw) {
 function normalizeScm(raw) {
   const data = raw && typeof raw === "object" ? raw : structuredClone(DEFAULT_SCM);
   data.suppliers = Array.isArray(data.suppliers) ? data.suppliers : structuredClone(DEFAULT_SCM.suppliers);
+  DEFAULT_SCM.suppliers.forEach((defSup) => {
+    if (!data.suppliers.some((s) => s.id === defSup.id)) {
+      data.suppliers.unshift(structuredClone(defSup));
+    }
+  });
   data.purchaseOrders = Array.isArray(data.purchaseOrders) ? data.purchaseOrders : [];
   data.logistics = data.logistics && typeof data.logistics === "object" ? data.logistics : {};
   return data;
@@ -247,6 +297,12 @@ function getOrderBomNeeds(order) {
   const items = Array.isArray(order.items) ? order.items : [];
   items.forEach((line) => {
     const qtyMult = Math.max(1, Number(line.qty) || 1);
+    if (line.bomNeeds && typeof line.bomNeeds === "object") {
+      Object.entries(line.bomNeeds).forEach(([sku, q]) => {
+        needs[sku] = (needs[sku] || 0) + (Number(q) || 0) * qtyMult;
+      });
+      return;
+    }
     const key = line.pkgId || line.id || "default";
     const matchedKey = PACKAGE_BOM[key]
       ? key
@@ -254,12 +310,6 @@ function getOrderBomNeeds(order) {
     PACKAGE_BOM[matchedKey].forEach((b) => {
       needs[b.sku] = (needs[b.sku] || 0) + b.qty * qtyMult;
     });
-    if (
-      matchedKey === "default" &&
-      `${line.name || ""} ${line.note || ""}`.toLowerCase().includes("balon")
-    ) {
-      needs["AD-BLN-01"] = (needs["AD-BLN-01"] || 0) + qtyMult;
-    }
   });
   return needs;
 }
