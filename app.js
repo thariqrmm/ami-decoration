@@ -200,6 +200,7 @@ function getTenant() {
 
 function applyTenantBranding() {
   const t = getTenant();
+  document.title = `${t.brandName} (${t.shortCode || "AD"}) — Jasa Dekorasi Acara Profesional & Booking Online`;
   if (el("promoCodeDisplay")) el("promoCodeDisplay").textContent = t.promoCode;
   if (el("promoPctDisplay")) el("promoPctDisplay").textContent = `${t.promoDiscountPct}%`;
   if (el("brandNameHeader")) el("brandNameHeader").textContent = t.brandName;
@@ -209,6 +210,10 @@ function applyTenantBranding() {
   if (el("footerBrandName")) el("footerBrandName").textContent = `${t.brandName} (${t.shortCode || "AD"})`;
   if (el("footerPromoCode")) el("footerPromoCode").textContent = t.promoCode;
   if (el("promoInput")) el("promoInput").placeholder = `Kode promo (${t.promoCode})`;
+  if (FAQS[3]) {
+    FAQS[3].q = `Bagaimana cara memakai kode promo ${t.promoCode}?`;
+    FAQS[3].a = `Klik tombol 'Pakai Kode' di bar atas atau masukkan ${t.promoCode} pada kolom kode promo di keranjang belanja untuk mendapatkan potongan ${t.promoDiscountPct || 10}%.`;
+  }
   if (el("aiEngineStatusBadge") && window.AmiPlatform) {
     el("aiEngineStatusBadge").textContent = AmiPlatform.getUnlockedApiKey()
       ? "Gemini AI API Connected (Encrypted Vault)"
