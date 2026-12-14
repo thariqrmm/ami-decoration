@@ -151,9 +151,9 @@ const STEPS_DATA = [
     action: "checkout"
   },
   {
-    title: "Langkah 05 — Tim AD Siap Pasang di Hari-H",
-    text: "Setelah konfirmasi dengan Admin di WhatsApp, nomor invoice booking tersimpan otomatis dan tim Ami Decoration siap mewujudkan acaramu.",
-    cta: "Lihat Riwayat Booking",
+    title: "Langkah 05 — Pantau Status & Hari-H Berkesan",
+    text: "Simpan Nomor Invoice Anda dan cek pembaruan status pemasangan secara privat menggunakan Nomor Invoice + Nomor WhatsApp.",
+    cta: "Cek Status Pesanan",
     target: "#riwayat"
   }
 ];
@@ -228,6 +228,7 @@ let activeCategory = "Semua";
 let searchQuery = "";
 let sortMode = "featured";
 let selectedHeroTheme = "royal";
+let activeVerifiedLookup = null;
 
 const el = (id) => document.getElementById(id);
 
@@ -995,15 +996,30 @@ function showOrderConfirmation(order, waUrl, waOpened) {
         </div>
       </div>
 
+      <div style="margin-top:12px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; border-radius:10px; padding:10px 12px; font-size:0.84rem;">
+        <strong>🔒 Penting — Simpan Nomor Invoice Anda: <code>${escapeHtml(order.invoice)}</code></strong><br />
+        Demi privasi pelanggan, riwayat pesanan tidak ditampilkan terbuka. Gunakan <strong>Nomor Invoice</strong> + <strong>Nomor WhatsApp</strong> Anda di bagian <em>Cek Status Pesanan</em> kapan saja.
+      </div>
+
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
         <a href="${waUrl}" target="_blank" rel="noopener noreferrer" id="retryWaBtn" class="btn btn-amber">
           ${waOpened ? "Buka WhatsApp Admin Lagi" : "Coba Buka WhatsApp Kembali"}
         </a>
         <button type="button" class="btn btn-outline" id="copyInvoiceBtn">Salin Detail Invoice</button>
-        <button type="button" class="btn btn-outline" onclick="closeAllOverlays(); document.getElementById('riwayat').scrollIntoView({behavior:'smooth'});">Tutup</button>
+        <button type="button" class="btn btn-outline" id="trackThisOrderBtn">Cek Status Pesanan Ini</button>
+        <button type="button" class="btn btn-outline" onclick="closeAllOverlays()">Tutup</button>
       </div>
     </div>
   `;
+
+  el("trackThisOrderBtn").onclick = () => {
+    activeVerifiedLookup = { invoice: order.invoice, phone: order.customerPhone };
+    if (el("lookupInvoice")) el("lookupInvoice").value = order.invoice;
+    if (el("lookupPhone")) el("lookupPhone").value = order.customerPhone;
+    renderOrders();
+    closeAllOverlays();
+    el("riwayat")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   el("simulateSandboxPayBtn").onclick = () => {
     const targetOrder = orders.find((o) => o.invoice === order.invoice);
@@ -1033,51 +1049,70 @@ function showOrderConfirmation(order, waUrl, waOpened) {
 
 function renderOrders() {
   const container = el("ordersList");
-  if (!orders.length) {
+  const closeBtn = el("closeLookupResultBtn");
+  if (!container) return;
+
+  if (!activeVerifiedLookup) {
+    if (closeBtn) closeBtn.style.display = "none";
     container.innerHTML = `
       <div class="panel-card" style="text-align:center; color:var(--muted);">
-        Belum ada booking tersimpan. Coba pilih paket dan lakukan checkout untuk melihat invoice Anda di sini.
+        <strong style="color:var(--ink); display:block; margin-bottom:4px;">🔒 Riwayat Pesanan Terkunci Demi Privasi</strong>
+        Pesanan pelanggan lain tidak ditampilkan di halaman ini. Silakan masukkan <strong>Nomor Invoice</strong> dan <strong>Nomor WhatsApp</strong> Anda pada formulir di atas untuk melihat status pesanan Anda sendiri.
       </div>
     `;
     return;
   }
 
-  container.innerHTML = orders
-    .map((order) => {
-      const waUrl = buildWhatsAppUrl(order);
-      const items = Array.isArray(order.items) ? order.items : [];
-      const maskedPhone = window.AmiPlatform
-        ? AmiPlatform.maskPhone(order.customerPhone)
-        : escapeHtml(order.customerPhone);
-      const maskedAddr = window.AmiPlatform
-        ? AmiPlatform.maskAddress(order.eventAddress)
-        : escapeHtml(order.eventAddress);
-      return `
-      <div class="order-card">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong>${escapeHtml(order.invoice)}</strong>
-            <span class="status-pill">${escapeHtml(order.status || order.payScheme)}</span>
-            <span style="font-size:0.74rem; color:var(--muted);">🔒 PII Protected</span>
-          </div>
-          <div style="font-size:0.9rem; margin-top:4px;">
-            ${escapeHtml(order.customerName)} (${escapeHtml(maskedPhone)}) • Acara: <strong>${escapeHtml(order.eventDate)}</strong> • Lokasi: ${escapeHtml(maskedAddr)}
-          </div>
-          <div style="font-size:0.82rem; color:var(--muted);">
-            ${items.map((i) => `${escapeHtml(i.name)} (x${i.qty})`).join(", ")}
-          </div>
-        </div>
-        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-          <div style="text-align:right;">
-            <div style="font-weight:800; color:var(--cobalt); font-size:1.05rem;">${formatRp(order.total)}</div>
-            <div style="font-size:0.8rem; color:var(--muted);">Permintaan: ${escapeHtml(order.payScheme || "DP 30%")} (${formatRp(order.dueNow ?? order.total)})</div>
-          </div>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Kirim Ulang ke WA</a>
-        </div>
+  const check = window.AmiPlatform
+    ? AmiPlatform.verifyOrderLookup(orders, activeVerifiedLookup.invoice, activeVerifiedLookup.phone)
+    : { ok: false, error: "Modul verifikasi belum siap." };
+
+  if (!check.ok) {
+    if (closeBtn) closeBtn.style.display = "inline-flex";
+    container.innerHTML = `
+      <div class="panel-card" style="text-align:center; color:var(--danger); border:1px solid #fecdd3; background:#fff1f2;">
+        <strong>Verifikasi Tidak Cocok</strong>
+        <p style="margin:6px 0 0; font-size:0.88rem;">${escapeHtml(check.error)}</p>
       </div>
     `;
-    })
-    .join("");
+    return;
+  }
+
+  if (closeBtn) closeBtn.style.display = "inline-flex";
+  const order = check.order;
+  const waUrl = buildWhatsAppUrl(order);
+  const items = Array.isArray(order.items) ? order.items : [];
+  const maskedPhone = window.AmiPlatform
+    ? AmiPlatform.maskPhone(order.customerPhone)
+    : escapeHtml(order.customerPhone);
+  const maskedAddr = window.AmiPlatform
+    ? AmiPlatform.maskAddress(order.eventAddress)
+    : escapeHtml(order.eventAddress);
+
+  container.innerHTML = `
+    <div class="order-card" style="border:2px solid rgba(28, 95, 173, 0.22);">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <strong>${escapeHtml(order.invoice)}</strong>
+          <span class="status-pill">${escapeHtml(order.status || order.payScheme)}</span>
+          <span style="font-size:0.74rem; color:var(--success); font-weight:700;">✓ Terverifikasi Milik Anda</span>
+        </div>
+        <div style="font-size:0.9rem; margin-top:6px;">
+          ${escapeHtml(order.customerName)} (${escapeHtml(maskedPhone)}) • Acara: <strong>${escapeHtml(order.eventDate)}</strong> • Tema: ${escapeHtml(order.eventTheme || "-")}
+        </div>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:2px;">
+          Lokasi: ${escapeHtml(maskedAddr)} • Paket: ${items.map((i) => `${escapeHtml(i.name)} (x${i.qty})`).join(", ")}
+        </div>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+        <div style="text-align:right;">
+          <div style="font-weight:800; color:var(--cobalt); font-size:1.05rem;">${formatRp(order.total)}</div>
+          <div style="font-size:0.8rem; color:var(--muted);">Skema: ${escapeHtml(order.payScheme || "DP 30%")} (${formatRp(order.dueNow ?? order.total)})</div>
+        </div>
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Konfirmasi via WA</a>
+      </div>
+    </div>
+  `;
 }
 
 function renderFaqs() {
@@ -1224,12 +1259,25 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
-  el("clearOrdersBtn").onclick = () => {
-    orders = [];
-    saveState();
-    renderOrders();
-    showToast("Riwayat pesanan dibersihkan.");
-  };
+  if (el("orderLookupForm")) {
+    el("orderLookupForm").onsubmit = (e) => {
+      e.preventDefault();
+      activeVerifiedLookup = {
+        invoice: el("lookupInvoice").value.trim(),
+        phone: el("lookupPhone").value.trim()
+      };
+      renderOrders();
+    };
+  }
+
+  if (el("closeLookupResultBtn")) {
+    el("closeLookupResultBtn").onclick = () => {
+      activeVerifiedLookup = null;
+      if (el("orderLookupForm")) el("orderLookupForm").reset();
+      renderOrders();
+      showToast("Tampilan pesanan ditutup & dikunci kembali.");
+    };
+  }
 
   selectStep(0);
 

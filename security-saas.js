@@ -317,11 +317,48 @@
     };
   }
 
+  /* Normalisasi Nomor Telepon & Verifikasi Privasi Lacak Pesanan (Opsi B) */
+  function normalizePhoneDigits(phone) {
+    let digits = String(phone ?? "").replace(/\D/g, "");
+    if (digits.startsWith("62")) {
+      digits = digits.slice(2);
+    } else if (digits.startsWith("0")) {
+      digits = digits.slice(1);
+    }
+    return digits;
+  }
+
+  function verifyOrderLookup(orders, invoiceInput, phoneInput) {
+    const inv = sanitizeText(invoiceInput).toUpperCase();
+    const normPhone = normalizePhoneDigits(phoneInput);
+    if (!inv || !inv.startsWith("AD-")) {
+      return { ok: false, error: "Masukkan Nomor Invoice yang valid (contoh: AD-261214-1234)." };
+    }
+    if (!normPhone || normPhone.length < 7) {
+      return { ok: false, error: "Masukkan Nomor WhatsApp lengkap yang dipakai saat pemesanan." };
+    }
+    const list = Array.isArray(orders) ? orders : [];
+    const matched = list.find(
+      (o) =>
+        String(o.invoice || "").trim().toUpperCase() === inv &&
+        normalizePhoneDigits(o.customerPhone) === normPhone
+    );
+    if (!matched) {
+      return {
+        ok: false,
+        error: "Pesanan tidak ditemukan atau kombinasi Nomor Invoice & Nomor WhatsApp tidak cocok."
+      };
+    }
+    return { ok: true, order: matched };
+  }
+
   window.AmiPlatform = {
     PRESET_TENANTS,
     sanitizeText,
     maskPhone,
     maskAddress,
+    normalizePhoneDigits,
+    verifyOrderLookup,
     isPiiMaskedDefault,
     setPiiMaskedDefault,
     encryptSecret,

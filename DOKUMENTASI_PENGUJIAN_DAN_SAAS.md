@@ -28,8 +28,9 @@ flowchart TD
 2. **Enkripsi Vault API Key (`AES-256-GCM` + `PBKDF2-SHA256`):**
    - Kunci API eksternal (misal Gemini AI) dienkripsi menggunakan Web Crypto API (`PBKDF2` 100.000 iterasi dengan *salt* acak 16-byte dan IV 12-byte pada `AES-256-GCM`).
    - Kunci yang dibuka hanya disimpan sementara di `sessionStorage` dan otomatis hilang saat tab browser ditutup.
-3. **Penyamaran Data Pribadi Pelanggan (PII Masking):**
-   - Nomor WhatsApp (`0821••••319`) dan detail alamat (`Jl. Mawar •••• (Bandung)`) disamarkan otomatis pada riwayat publik maupun tabel Admin secara default.
+3. **Isolasi Pesanan Pelanggan & Penyamaran Data Pribadi (PII Masking):**
+   - Halaman publik **tidak menampilkan daftar riwayat pesanan terbuka**; pelanggan wajib memasukkan kombinasi **Nomor Invoice + Nomor WhatsApp** yang cocok (`verifyOrderLookup`) untuk membuka pesanannya sendiri.
+   - Nomor WhatsApp (`0821••••319`) dan detail alamat (`Jl. Mawar •••• (Bandung)`) disamarkan otomatis pada tampilan hasil lacak maupun tabel Admin secara default.
    - Setiap perubahan status penyamaran PII oleh Admin dicatat ke dalam *Audit Sync Log*.
 4. **Keamanan Aplikasi & Autentikasi Admin:**
    - Password Admin disimpan sebagai hash satu arah `SHA-256` dengan proteksi *brute-force lockout* (5x gagal kunci 30 detik) dan *session timeout* 2 jam.
@@ -47,7 +48,7 @@ flowchart TD
 | **TC-04** | `SCM ➔ ERP (Stok & Kas)` | Admin menekan `Terima Barang` pada PO di modul SCM | Status PO menjadi `Diterima`, stok gudang ERP bertambah `+8 pak`, dan Buku Kas ERP mencatat pengeluaran `-Rp 760.000` | Status PO `Diterima`, stok Balon `2 ➔ 10 pak`, pengeluaran kas `-Rp 760.000` tercatat otomatis | **LULUS** |
 | **TC-05** | `SCM ➔ ERP & CRM` | Kru mengubah status logistik acara menjadi `Sudah Return ke Gudang` | Properti pakai-ulang kembali ke stok tersedia ERP, sisa pelunasan `70%` (`Rp 1.015.000`) masuk kas, status CRM menjadi `Selesai` | Backdrop kembali `4` (`Dipakai: 0`), total kas acara genap `Rp 1.450.000`, status CRM `Selesai` | **LULUS** |
 | **TC-06** | `CRM ➔ ERP & SCM` | Pesanan berstatus DP diubah menjadi `Dibatalkan` | Pemasukan DP pada Buku Kas ERP di-*rollback*, stok properti dilepas kembali ke gudang, logistik SCM `Dibatalkan` | Entri kas terhapus bersih, stok properti kembali utuh ke gudang, logistik `Dibatalkan` | **LULUS** |
-| **TC-07** | `Keamanan PII & Anti-XSS` | Input nama berisi `<script>alert('xss')</script>` serta nomor telepon `08211627319` | Tag `<script>` dibersihkan sebelum disimpan; nomor WA dan alamat tampil tersamar (`••••`) | Script berbahaya bersih; nomor tampil `0821••••319` dan alamat tampil tersamar | **LULUS** |
+| **TC-07** | `Isolasi Pesanan & Privasi PII` | Uji buka Invoice Pelanggan A memakai WA Pelanggan B vs WA asli, input `<script>`, & masking PII | WA orang lain ditolak; WA pemilik berhasil; tag `<script>` bersih; WA & alamat tampil tersamar (`••••`) | Akses silang ditolak, pemilik valid, WA tampil `0821••••319`, script bersih | **LULUS** |
 | **TC-08** | `Keamanan API Key` | Simpan API Key ke Vault (`AES-256-GCM`) lalu uji buka dengan passphrase salah & benar | Tersimpan sebagai *ciphertext* acak; passphrase salah ditolak; passphrase benar berhasil memulihkan key ke `sessionStorage` | Ciphertext terenkripsi `AES-256-GCM`, passphrase salah gagal dekripsi, passphrase benar sukses | **LULUS** |
 
 ---
@@ -57,7 +58,7 @@ flowchart TD
 | Iterasi | Masukan / Kendala Trial bersama Mitra (Ami Decoration) | Tindak Lanjut & Perbaikan Sistem | Status |
 | :--- | :--- | :--- | :--- |
 | **Iterasi 1** | Risiko jadwal bentrok (*double-booking*) bila beberapa klien memesan tanggal cantik yang sama melebihi kapasitas tim pasang harian. | Menambahkan pengecekan kuota tanggal real-time (`checkDateCapacity`) di formulir Checkout beserta indikator sisa slot tim. | **Selesai** |
-| **Iterasi 2** | Nomor telepon dan alamat rumah pelanggan terlihat penuh pada daftar Riwayat Booking di perangkat bersama. | Menerapkan *PII Masking* otomatis di halaman publik serta fitur *toggle* privasi ber-audit di Portal Admin. | **Selesai** |
+| **Iterasi 2** | Daftar riwayat pesanan terbuka berisiko memperlihatkan data pesanan pelanggan lain pada browser/perangkat yang sama. | Mengubah riwayat terbuka menjadi fitur **Cek Status Pesanan Privat** (`Nomor Invoice + Nomor WA`) disertai *PII Masking* otomatis. | **Selesai** |
 | **Iterasi 3** | Pencatatan stok keluar saat pemasangan dan stok kembali seusai pembongkaran sebelumnya masih dihitung manual. | Menghubungkan *Bill of Materials* (`PACKAGE_BOM`) antara status CRM, stok `Dipakai Acara` di ERP, dan status `Sudah Return` di SCM. | **Selesai** |
 | **Iterasi 4** | Calon klien sering bingung menyesuaikan paket dengan budget, serta butuh uji coba pembayaran instan selain konfirmasi manual WA. | Menambahkan **Asisten Konsultasi AI Dekorasi** dan fitur **Payment Gateway Sandbox (QRIS / Virtual Account)** yang langsung meng-update ERP & SCM. | **Selesai** |
 | **Iterasi 5** | Tampilan awal berbasis blok warna dinilai kurang premium untuk vendor pernikahan dan belum fleksibel untuk dijual sebagai produk SaaS. | Merombak UI dengan fotografi wedding ber-overlay gelap, tipografi *Playfair Display*, serta mesin **White-Label Multi-Tenant SaaS**. | **Selesai** |

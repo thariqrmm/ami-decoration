@@ -44,7 +44,7 @@
         <a href="#katalog">Katalog Paket</a>
         <a href="#simulasi">Simulasi Biaya</a>
         <a href="#konsultasi-ai">Asisten AI</a>
-        <a href="#riwayat">Pesanan Saya</a>
+        <a href="#riwayat">Cek Pesanan</a>
         <a href="#faq">FAQ</a>
       </nav>
 
@@ -402,16 +402,35 @@
       </div>
     </section>
 
-    <!-- Local Order History -->
+    <!-- Private Order Lookup (Opsi B: Nomor Invoice + Nomor WhatsApp) -->
     <section class="section" id="riwayat">
       <div class="container">
         <div class="section-head">
           <div>
-            <h2>Riwayat Booking &amp; Invoice Anda</h2>
-            <p>Data nomor telepon &amp; alamat disamarkan otomatis demi keamanan privasi pelanggan di browser.</p>
+            <h2>Cek Status Pesanan Saya</h2>
+            <p>Demi menjaga privasi antar-pelanggan, daftar riwayat tidak ditampilkan terbuka. Masukkan Nomor Invoice dan Nomor WhatsApp Anda untuk melihat detail pesanan.</p>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" id="clearOrdersBtn">Hapus Riwayat</button>
+          <span class="cat-badge" style="border:1px solid var(--border);">🔒 Verifikasi Privasi 2-Faktor</span>
         </div>
+
+        <form id="orderLookupForm" class="panel-card form-grid" style="margin-bottom:18px;">
+          <div class="field">
+            <label for="lookupInvoice">Nomor Invoice *</label>
+            <input id="lookupInvoice" class="input" required placeholder="Contoh: AD-261214-4821" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="lookupPhone">Nomor Telepon / WhatsApp Pemesan *</label>
+            <input id="lookupPhone" type="tel" class="input" required placeholder="Contoh: 0812xxxxxxxx" autocomplete="off" />
+          </div>
+          <div class="field full" style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <small style="color:var(--muted);">Hanya pemilik Nomor Invoice &amp; Nomor WhatsApp yang cocok yang dapat membuka pesanan ini.</small>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="closeLookupResultBtn" style="display:none;">Tutup &amp; Kunci Kembali</button>
+              <button type="submit" class="btn btn-primary btn-sm" id="lookupSubmitBtn">🔍 Cek Status Pesanan</button>
+            </div>
+          </div>
+        </form>
+
         <div class="orders-list" id="ordersList"></div>
       </div>
     </section>

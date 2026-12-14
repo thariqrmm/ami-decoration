@@ -12,8 +12,8 @@
     },
     {
       iterasi: "Iterasi 2",
-      temuan: "Nomor WhatsApp dan alamat rumah klien terlihat utuh di Riwayat Booking publik pada perangkat bersama.",
-      perbaikan: "Menerapkan PII Masking otomatis (0821••••319 & penyamaran detail alamat) di halaman publik serta toggle samarkan PII di Portal Admin.",
+      temuan: "Daftar riwayat pesanan yang tampil terbuka berisiko memperlihatkan pesanan pelanggan lain pada browser/perangkat yang sama.",
+      perbaikan: "Mengubah riwayat terbuka menjadi fitur Cek Status Pesanan Privat (wajib cocok Nomor Invoice + Nomor WA) disertai PII Masking otomatis.",
       status: "Selesai & Terverifikasi"
     },
     {
@@ -213,18 +213,34 @@
       tc6Pass
     );
 
-    /* TC-07: Proteksi PII & Sanitasi Anti-XSS */
+    /* TC-07: Isolasi Lacak Pesanan (Invoice + WA), PII Masking & Anti-XSS */
     const dirty = "<script>alert('xss')</script>Rina & Dimas";
     const cleaned = window.AmiPlatform ? AmiPlatform.sanitizeText(dirty) : "";
     const mPhone = window.AmiPlatform ? AmiPlatform.maskPhone("08211627319") : "";
     const mAddr = window.AmiPlatform ? AmiPlatform.maskAddress("Jl. Mawar No. 12 Bandung") : "";
-    const tc7Pass = !cleaned.includes("<script>") && mPhone.includes("••••") && mAddr.includes("••••");
+    const twoOrders = [
+      { invoice: "AD-261214-1001", customerName: "Pelanggan A", customerPhone: "081211112222" },
+      { invoice: "AD-261214-2002", customerName: "Pelanggan B", customerPhone: "081399998888" }
+    ];
+    const wrongLookup = window.AmiPlatform
+      ? AmiPlatform.verifyOrderLookup(twoOrders, "AD-261214-1001", "081399998888")
+      : { ok: true };
+    const validLookup = window.AmiPlatform
+      ? AmiPlatform.verifyOrderLookup(twoOrders, "ad-261214-1001", "+6281211112222")
+      : { ok: false };
+    const tc7Pass =
+      !cleaned.includes("<script>") &&
+      mPhone.includes("••••") &&
+      mAddr.includes("••••") &&
+      wrongLookup.ok === false &&
+      validLookup.ok === true &&
+      validLookup.order?.customerName === "Pelanggan A";
     record(
       "TC-07",
-      "Keamanan Data Pelanggan",
-      "Uji input tag <script> pada form pelanggan & masking nomor WA/alamat",
-      "Tag <script> dibersihkan sebelum simpan; WA & alamat disamarkan dengan karakter '••••'",
-      `Hasil sanitasi: "${cleaned}", WA: "${mPhone}", Alamat: "${mAddr}"`,
+      "Isolasi Pesanan & Privasi PII",
+      "Uji lacak Invoice Pelanggan A dengan WA Pelanggan B (salah) vs WA Pelanggan A (+62...), masking PII & Anti-XSS",
+      "WA orang lain ditolak; WA pemilik cocok; tag <script> bersih; WA & alamat disamarkan ('••••')",
+      `Akses silang ditolak: ${!wrongLookup.ok}, Pemilik valid: ${validLookup.ok}, WA: "${mPhone}", Sanitasi: "${cleaned}"`,
       tc7Pass
     );
 
