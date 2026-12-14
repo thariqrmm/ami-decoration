@@ -96,7 +96,7 @@ const HERO_THEMES = {
     title: "Backdrop Arch 3m",
     sub: "Cobalt Blue + Aksen Emas Hangat",
     note: "Cocok untuk Lamaran, Akad & Corporate",
-    bg: "linear-gradient(135deg, #1c5fad, #58b8f5)",
+    bg: "linear-gradient(160deg, rgba(14,42,77,0.55), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=70') center/cover",
     pkgId: "pkg-lamaran-royal"
   },
   sage: {
@@ -104,7 +104,7 @@ const HERO_THEMES = {
     title: "Garden Arch Natural",
     sub: "Hijau Sage + Bunga Putih Bersih",
     note: "Favorit untuk Akad Outdoor & Intimate",
-    bg: "linear-gradient(135deg, #255c4e, #6eb29d)",
+    bg: "linear-gradient(160deg, rgba(37,92,78,0.55), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=70') center/cover",
     pkgId: "pkg-wedding-akad"
   },
   pastel: {
@@ -112,7 +112,7 @@ const HERO_THEMES = {
     title: "Soft Pastel Backdrop",
     sub: "Blush Pink + Lilac + Balon Organik",
     note: "Manis untuk Ulang Tahun & Aqiqah",
-    bg: "linear-gradient(135deg, #b84b7a, #f29ec3)",
+    bg: "linear-gradient(160deg, rgba(184,75,122,0.5), rgba(60,16,40,0.78)), url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=900&q=70') center/cover",
     pkgId: "pkg-birthday-fun"
   },
   mono: {
@@ -120,7 +120,7 @@ const HERO_THEMES = {
     title: "Monochrome Minimalist",
     sub: "Putih Bersih + Hitam Elegan + Spotlight",
     note: "Tampilan bersih untuk Wedding Hall",
-    bg: "linear-gradient(135deg, #1b2432, #4b5d78)",
+    bg: "linear-gradient(160deg, rgba(27,36,50,0.55), rgba(8,12,20,0.82)), url('https://images.unsplash.com/photo-1478146059778-26028b07395a?auto=format&fit=crop&w=900&q=70') center/cover",
     pkgId: "pkg-wedding-grand"
   }
 };

@@ -51,9 +51,9 @@ textarea {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: radial-gradient(circle at top right, rgba(123, 214, 255, 0.35), transparent 45%),
-    radial-gradient(circle at bottom left, rgba(255, 208, 67, 0.25), transparent 45%),
-    var(--bg);
+  background:
+    linear-gradient(160deg, rgba(8, 26, 49, 0.82), rgba(14, 42, 77, 0.6)),
+    url("https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=70") center / cover no-repeat;
 }
 
 .login-card {
