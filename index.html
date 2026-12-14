@@ -8,6 +8,11 @@
     name="description"
     content="Ami Decoration (AD): jasa dekorasi lamaran, akad, wedding, ulang tahun, aqiqah, dan event kantor dengan katalog interaktif, simulasi biaya, keranjang, dan checkout online."
   />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com;"
+  />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="icon" type="image/svg+xml" href="logo-ad.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,7 +25,7 @@
 </head>
 <body>
   <div class="promo-bar">
-    Promo Booking Bulan Ini: Gunakan kode <strong>AMIBARU10</strong> untuk diskon 10% semua paket dekorasi!
+    Promo Booking Bulan Ini: Gunakan kode <strong id="promoCodeDisplay">AMIBARU10</strong> untuk diskon <span id="promoPctDisplay">10%</span> semua paket dekorasi!
     <button type="button" id="applyPromoQuickBtn">Pakai Kode</button>
   </div>
 
@@ -29,8 +34,8 @@
       <a href="#beranda" class="brand">
         <img src="logo-ad.svg" alt="Logo AD Ami Decoration" class="brand-logo" />
         <div class="brand-text">
-          <strong>Ami Decoration</strong>
-          <span>Event &amp; Backdrop Specialist</span>
+          <strong id="brandNameHeader">Ami Decoration</strong>
+          <span id="brandTaglineHeader">Event &amp; Backdrop Specialist</span>
         </div>
       </a>
 
@@ -38,6 +43,7 @@
         <a href="#proses">Proses 01–05</a>
         <a href="#katalog">Katalog Paket</a>
         <a href="#simulasi">Simulasi Biaya</a>
+        <a href="#konsultasi-ai">Asisten AI</a>
         <a href="#riwayat">Pesanan Saya</a>
         <a href="#faq">FAQ</a>
       </nav>
@@ -58,9 +64,9 @@
     <section class="hero" id="beranda">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow">AD • Dekorasi Estetik, Rapi &amp; Tepat Waktu</span>
+          <span class="eyebrow" id="heroEyebrow">AD • Dekorasi Estetik, Rapi &amp; Tepat Waktu</span>
           <h1>
-            Wujudkan Momen Spesial Bersama <span>Ami Decoration</span>
+            Wujudkan Momen Spesial Bersama <span id="heroBrandHighlight">Ami Decoration</span>
           </h1>
           <p>
             Dari lamaran intim, akad nikah, ulang tahun, hingga acara perusahaan — pilih paket dekorasi, atur nuansa warna, hitung estimasi biaya, dan lakukan checkout booking langsung dari satu halaman.
@@ -86,7 +92,7 @@
         </div>
 
         <aside class="hero-preview" aria-label="Pratinjau Nuansa Dekorasi">
-          <div class="preview-stage" id="heroStage" style="background: linear-gradient(160deg, rgba(14,42,77,0.55), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=70') center/cover;">
+          <div class="preview-stage" id="heroStage" style="background: linear-gradient(160deg, rgba(14,42,77,0.52), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=70') center/cover;">
             <div class="preview-top">
               <span class="preview-tag" id="stageThemeLabel">Royal Blue &amp; Gold</span>
               <img src="logo-ad.svg" alt="AD" width="38" height="38" style="border-radius: 50%; border: 2px solid rgba(255,255,255,0.8);" />
@@ -340,13 +346,69 @@
       </div>
     </section>
 
+    <!-- Asisten AI Konsultasi Dekorasi -->
+    <section class="section" id="konsultasi-ai">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Asisten Konsultasi AI Dekorasi</h2>
+            <p>Masukkan jenis acara, budget, dan konsep impian Anda untuk mendapatkan rekomendasi paket secara instan.</p>
+          </div>
+          <span class="cat-badge" id="aiEngineStatusBadge" style="border:1px solid var(--border);">AI Smart Engine Ready</span>
+        </div>
+
+        <div class="calc-grid">
+          <form id="aiAdvisorForm" class="panel-card form-grid">
+            <div class="field">
+              <label for="aiEventType">Jenis Acara</label>
+              <select id="aiEventType" class="input">
+                <option value="Lamaran">Lamaran / Tunangan</option>
+                <option value="Wedding">Akad &amp; Resepsi Wedding</option>
+                <option value="Ulang Tahun">Ulang Tahun / Sweet 17</option>
+                <option value="Aqiqah">Aqiqah &amp; Tasyakuran</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aiBudget">Estimasi Budget (Rp)</label>
+              <input id="aiBudget" type="number" min="750000" step="100000" value="2000000" class="input" required />
+            </div>
+            <div class="field">
+              <label for="aiStylePref">Preferensi Tema Warna</label>
+              <select id="aiStylePref" class="input">
+                <option value="Royal Blue &amp; Gold">Royal Blue &amp; Gold</option>
+                <option value="Sage Garden">Sage Garden &amp; White</option>
+                <option value="Pastel Romantic">Pastel Pink &amp; Lilac</option>
+                <option value="Modern Classic">Modern Classic Monochrome</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aiQuestion">Kebutuhan Khusus (Opsional)</label>
+              <input id="aiQuestion" class="input" placeholder="Contoh: Ruang indoor 4 meter, tamu 80 orang" />
+            </div>
+            <div class="field full">
+              <button type="submit" class="btn btn-primary" id="aiSubmitBtn">✨ Minta Rekomendasi AI</button>
+            </div>
+          </form>
+
+          <aside class="panel-card" id="aiResultBox" style="background: linear-gradient(160deg, #0e2a4d, #163e70); color:#ffffff;">
+            <span class="preview-tag">Hasil Rekomendasi AI</span>
+            <h3 style="margin:12px 0 8px; color:#e8c26a;" id="aiRecTitle">Siap Menganalisis Acara Anda</h3>
+            <p style="margin:0 0 16px; font-size:0.93rem; opacity:0.92;" id="aiRecText">
+              Klik tombol "Minta Rekomendasi AI" untuk melihat saran paket, nuansa warna, serta kombinasi add-on paling efisien sesuai budget Anda.
+            </p>
+            <div id="aiRecActions"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
     <!-- Local Order History -->
     <section class="section" id="riwayat">
       <div class="container">
         <div class="section-head">
           <div>
             <h2>Riwayat Booking &amp; Invoice Anda</h2>
-            <p>Pesanan yang sudah Anda checkout tersimpan otomatis di browser ini agar mudah dicek kembali.</p>
+            <p>Data nomor telepon &amp; alamat disamarkan otomatis demi keamanan privasi pelanggan di browser.</p>
           </div>
           <button type="button" class="btn btn-outline btn-sm" id="clearOrdersBtn">Hapus Riwayat</button>
         </div>
@@ -373,12 +435,12 @@
       <div style="display:flex; align-items:center; gap:12px;">
         <img src="logo-ad.svg" alt="Logo AD" width="44" height="44" style="border-radius:50%; background:#fff; padding:2px;" />
         <div>
-          <strong style="color:#ffffff;">Ami Decoration (AD)</strong>
-          <div style="font-size:0.85rem;">Dekorasi Lamaran, Akad, Wedding, Ulang Tahun &amp; Event</div>
+          <strong style="color:#ffffff;" id="footerBrandName">Ami Decoration (AD)</strong>
+          <div style="font-size:0.85rem;" id="footerBrandSub">Dekorasi Lamaran, Akad, Wedding, Ulang Tahun &amp; Event • SaaS Ready Platform</div>
         </div>
       </div>
       <div style="font-size:0.86rem; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-        <span>Siap melayani setiap hari • Booking Online 24 Jam • Kode Promo: <strong>AMIBARU10</strong></span>
+        <span>Siap melayani setiap hari • Booking Online 24 Jam • Kode Promo: <strong id="footerPromoCode">AMIBARU10</strong></span>
         <a href="admin.html" style="color:#ffd043; font-weight:700; text-decoration:none; border:1px solid rgba(255,208,67,0.45); padding:4px 12px; border-radius:999px;">
           Portal Admin
         </a>
@@ -440,6 +502,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="security-saas.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Admin ERP &amp; SCM — Ami Decoration (AD)</title>
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://generativelanguage.googleapis.com;"
+  />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <link rel="icon" type="image/svg+xml" href="logo-ad.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,6 +83,10 @@
 
         <div class="nav-group-label">Sinkronisasi CRM</div>
         <button type="button" class="side-btn" data-tab="crm-orders">🎀 Pesanan &amp; Pelanggan</button>
+
+        <div class="nav-group-label">QA, Keamanan &amp; SaaS</div>
+        <button type="button" class="side-btn" data-tab="security-test">🧪 Keamanan &amp; Uji Integrasi</button>
+        <button type="button" class="side-btn" data-tab="saas">🏢 Multi-Tenant SaaS</button>
 
         <div class="nav-group-label">Sistem</div>
         <button type="button" class="side-btn" data-tab="settings">🔐 Pengaturan &amp; Backup</button>
@@ -433,6 +442,184 @@
           </div>
         </section>
 
+        <!-- Tab 6B: Keamanan, Uji Integrasi & Evaluasi Mitra -->
+        <section id="tab-security-test" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Vault API Key Terenkripsi (AES-256-GCM)</h3>
+                <span class="badge badge-ok" id="vaultStatusBadge">0 Hardcoded Key</span>
+              </div>
+              <p style="margin:0 0 12px; font-size:0.86rem; color:var(--muted);">
+                API Key eksternal (seperti Gemini AI) tidak pernah ditulis di kode sumber/GitHub. Kunci dienkripsi dengan <code>PBKDF2 + AES-256-GCM</code> dan hanya dibuka sementara di <code>sessionStorage</code>.
+              </p>
+              <div id="vaultMetaBox" style="font-size:0.82rem; margin-bottom:12px; color:var(--cobalt-dark);"></div>
+              <form id="apiVaultForm" class="form-grid">
+                <div class="field full">
+                  <label for="vaultApiKey">API Key (kosongkan jika hanya ingin membuka kunci Vault)</label>
+                  <input id="vaultApiKey" type="password" class="input" placeholder="AIzaSy... (opsional untuk simpan baru)" />
+                </div>
+                <div class="field full">
+                  <label for="vaultPassphrase">Passphrase Enkripsi Vault *</label>
+                  <input id="vaultPassphrase" type="password" class="input" required placeholder="Masukkan passphrase rahasia" />
+                </div>
+                <div class="field full" style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary btn-sm">Simpan / Buka Vault</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="clearVaultBtn">Hapus Vault</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Proteksi Data Sensitif Pelanggan (PII)</h3>
+                <span class="badge badge-info">CSP &amp; Anti-XSS Aktif</span>
+              </div>
+              <p style="margin:0 0 12px; font-size:0.86rem; color:var(--muted);">
+                Nomor WhatsApp dan alamat lengkap pelanggan disamarkan secara default untuk mencegah kebocoran data di layar (<em>shoulder-surfing</em>). Setiap pembukaan masking tercatat pada log audit.
+              </p>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:#f8fbff; margin-bottom:12px;">
+                <div>
+                  <strong id="piiStatusLabel">Mode Samarkan PII: AKTIF</strong>
+                  <div style="font-size:0.78rem; color:var(--muted);">Contoh tampilan: 0821••••319 • Jl. Mawar ••••</div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" id="togglePiiMaskBtn">Ubah Mode PII</button>
+              </div>
+              <ul style="margin:0; padding-left:18px; font-size:0.84rem; color:var(--ink);">
+                <li>Hash Password Admin: <code>SHA-256</code> + Lockout 5x gagal (30 dtk)</li>
+                <li>Sanitasi Input &amp; Output: <code>sanitizeText()</code> + <code>escapeHtml()</code></li>
+                <li>Header Keamanan: <code>Content-Security-Policy</code> &amp; <code>.gitignore</code> secret</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-head">
+              <div>
+                <h3>Tabel Uji Integrasi Otomatis (ERP ↔ SCM ↔ CRM &amp; Keamanan)</h3>
+                <span style="font-size:0.82rem; color:var(--muted);">Menjalankan 8 skenario end-to-end pada sandbox terisolasi tanpa mengubah data pesanan asli.</span>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-amber btn-sm" id="runTestsBtn">▶ Jalankan 8 Uji Integrasi</button>
+                <button type="button" class="btn btn-outline btn-sm" id="copyTestsBtn">📋 Salin Tabel</button>
+                <button type="button" class="btn btn-primary btn-sm" id="downloadTestsCsvBtn">⬇ Unduh CSV Tabel Uji</button>
+              </div>
+            </div>
+            <div id="testSummaryBanner" style="margin-bottom:12px;"></div>
+            <div class="table-wrap" id="integrationTestTableWrap"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px;">
+            <div class="card-head">
+              <h3>Log Evaluasi Trial &amp; Error Bersama Mitra (Ami Decoration)</h3>
+              <span class="badge badge-ok">5 Iterasi Selesai</span>
+            </div>
+            <div class="table-wrap" id="mitraTrialTableWrap"></div>
+          </div>
+        </section>
+
+        <!-- Tab 6C: Multi-Tenant SaaS -->
+        <section id="tab-saas" class="tab-panel hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Konfigurasi White-Label Tenant (SaaS Ready)</h3>
+                <span class="badge badge-ok" id="saasPlanBadge">Pro Business SaaS</span>
+              </div>
+              <form id="saasConfigForm" class="form-grid">
+                <div class="field">
+                  <label for="saasBrandName">Nama Brand Usaha</label>
+                  <input id="saasBrandName" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="saasShortCode">Inisial Brand (2–3 Huruf)</label>
+                  <input id="saasShortCode" class="input" maxlength="4" required />
+                </div>
+                <div class="field full">
+                  <label for="saasTagline">Tagline Bisnis</label>
+                  <input id="saasTagline" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="saasWhatsapp">Nomor WhatsApp Admin (628...)</label>
+                  <input id="saasWhatsapp" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="saasPlan">Paket Langganan SaaS</label>
+                  <select id="saasPlan" class="input">
+                    <option value="Starter SaaS">Starter SaaS (Rp 149rb/bln)</option>
+                    <option value="Pro Business SaaS">Pro Business SaaS (Rp 349rb/bln)</option>
+                    <option value="Enterprise SaaS">Enterprise SaaS (Rp 799rb/bln)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="saasPromoCode">Kode Promo Aktif</label>
+                  <input id="saasPromoCode" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="saasPromoPct">Diskon Promo (%)</label>
+                  <input id="saasPromoPct" type="number" min="1" max="50" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="saasDpPct">Persentase DP Default (%)</label>
+                  <input id="saasDpPct" type="number" min="10" max="100" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="saasMaxDaily">Kuota Maks. Acara / Hari</label>
+                  <input id="saasMaxDaily" type="number" min="1" max="20" class="input" required />
+                </div>
+                <div class="field full">
+                  <button type="submit" class="btn btn-primary">Simpan &amp; Terapkan ke Halaman Pelanggan</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Simulasi Multi-Tenant &amp; Model Bisnis SaaS</h3>
+                <span class="badge badge-info">Siap Dijual ke Vendor Lain</span>
+              </div>
+              <p style="margin:0 0 12px; font-size:0.88rem; color:var(--muted);">
+                Sistem ini dirancang dengan arsitektur <strong>Multi-Tenant White-Label SaaS</strong> sehingga dapat dipakai oleh bisnis dekorasi lain hanya dengan mengganti konfigurasi tenant atau parameter URL:
+              </p>
+              <div style="display:grid; gap:10px; margin-bottom:16px;">
+                <div style="padding:12px; border:1px solid var(--border); border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <strong>Tenant Utama: Ami Decoration (AD)</strong>
+                    <div style="font-size:0.78rem; color:var(--muted);">Pro Business SaaS • Promo AMIBARU10</div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-outline btn-sm" data-preset-tenant="ami-decoration">Aktifkan</button>
+                    <a href="index.html?tenant=ami-decoration" target="_blank" class="btn btn-primary btn-sm">Preview ↗</a>
+                  </div>
+                </div>
+                <div style="padding:12px; border:1px solid var(--border); border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <strong>Contoh Mitra 2: Kirana Wedding Decor (KW)</strong>
+                    <div style="font-size:0.78rem; color:var(--muted);">Enterprise SaaS • Promo KIRANA15</div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-outline btn-sm" data-preset-tenant="kirana-wedding">Aktifkan</button>
+                    <a href="index.html?tenant=kirana-wedding" target="_blank" class="btn btn-primary btn-sm">Preview ↗</a>
+                  </div>
+                </div>
+                <div style="padding:12px; border:1px solid var(--border); border-radius:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <div>
+                    <strong>Contoh Mitra 3: Nusa Event &amp; Backdrop (NE)</strong>
+                    <div style="font-size:0.78rem; color:var(--muted);">Starter SaaS • Promo NUSA10</div>
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-outline btn-sm" data-preset-tenant="nusa-event">Aktifkan</button>
+                    <a href="index.html?tenant=nusa-event" target="_blank" class="btn btn-primary btn-sm">Preview ↗</a>
+                  </div>
+                </div>
+              </div>
+              <div style="background:#f8fbff; border:1px solid var(--border); border-radius:12px; padding:12px; font-size:0.84rem;">
+                <strong>Keunggulan SaaS:</strong> Satu kode dasar melayani banyak vendor dekorasi (kustomisasi brand, nomor WA, aturan DP, kuota harian, katalog, serta modul ERP–SCM–CRM terpadu).
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- Tab 7: Settings -->
         <section id="tab-settings" class="tab-panel hidden">
           <div class="grid-2">
@@ -478,6 +665,8 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="security-saas.js"></script>
+  <script src="integration-tests.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

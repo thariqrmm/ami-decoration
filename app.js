@@ -96,7 +96,7 @@ const HERO_THEMES = {
     title: "Backdrop Arch 3m",
     sub: "Cobalt Blue + Aksen Emas Hangat",
     note: "Cocok untuk Lamaran, Akad & Corporate",
-    bg: "linear-gradient(160deg, rgba(14,42,77,0.55), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=70') center/cover",
+    bg: "linear-gradient(160deg, rgba(14,42,77,0.52), rgba(8,26,49,0.78)), url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=900&q=70') center/cover",
     pkgId: "pkg-lamaran-royal"
   },
   sage: {
@@ -180,7 +180,41 @@ const FAQS = [
 const STORAGE_CART = "ami_decoration_cart_v1";
 const STORAGE_ORDERS = "ami_decoration_orders_v1";
 const STORAGE_PROMO = "ami_decoration_promo_v1";
-const WHATSAPP_ADMIN = "628211627319";
+const WHATSAPP_ADMIN_DEFAULT = "628211627319";
+
+function getTenant() {
+  if (window.AmiPlatform && typeof AmiPlatform.getTenantConfig === "function") {
+    return AmiPlatform.getTenantConfig();
+  }
+  return {
+    brandName: "Ami Decoration",
+    shortCode: "AD",
+    tagline: "Event & Backdrop Specialist",
+    whatsapp: WHATSAPP_ADMIN_DEFAULT,
+    promoCode: "AMIBARU10",
+    promoDiscountPct: 10,
+    dpPercent: 30,
+    maxDailyEvents: 3
+  };
+}
+
+function applyTenantBranding() {
+  const t = getTenant();
+  if (el("promoCodeDisplay")) el("promoCodeDisplay").textContent = t.promoCode;
+  if (el("promoPctDisplay")) el("promoPctDisplay").textContent = `${t.promoDiscountPct}%`;
+  if (el("brandNameHeader")) el("brandNameHeader").textContent = t.brandName;
+  if (el("brandTaglineHeader")) el("brandTaglineHeader").textContent = t.tagline;
+  if (el("heroEyebrow")) el("heroEyebrow").textContent = `${t.shortCode || "AD"} • Dekorasi Estetik, Rapi & Tepat Waktu`;
+  if (el("heroBrandHighlight")) el("heroBrandHighlight").textContent = t.brandName;
+  if (el("footerBrandName")) el("footerBrandName").textContent = `${t.brandName} (${t.shortCode || "AD"})`;
+  if (el("footerPromoCode")) el("footerPromoCode").textContent = t.promoCode;
+  if (el("promoInput")) el("promoInput").placeholder = `Kode promo (${t.promoCode})`;
+  if (el("aiEngineStatusBadge") && window.AmiPlatform) {
+    el("aiEngineStatusBadge").textContent = AmiPlatform.getUnlockedApiKey()
+      ? "Gemini AI API Connected (Encrypted Vault)"
+      : "AI Smart Engine Ready";
+  }
+}
 
 let cart = loadJson(STORAGE_CART, []);
 let orders = loadJson(STORAGE_ORDERS, []);
@@ -382,10 +416,13 @@ function removeCartItem(index) {
 }
 
 function getCartTotals() {
+  const t = getTenant();
+  const activeCode = (t.promoCode || "AMIBARU10").toUpperCase();
+  const pct = (Number(t.promoDiscountPct) || 10) / 100;
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const discount = appliedPromo === "AMIBARU10" ? Math.round(subtotal * 0.1) : 0;
+  const discount = appliedPromo === activeCode ? Math.round(subtotal * pct) : 0;
   const total = Math.max(0, subtotal - discount);
-  return { subtotal, discount, total };
+  return { subtotal, discount, total, activeCode, discountPct: t.promoDiscountPct || 10 };
 }
 
 function renderCart() {
@@ -431,7 +468,7 @@ function renderCart() {
       .join("");
   }
 
-  const { subtotal, discount, total } = getCartTotals();
+  const { subtotal, discount, total, activeCode, discountPct } = getCartTotals();
   el("cartTotalsBox").innerHTML = `
     <div style="display:flex; justify-content:space-between;">
       <span>Subtotal</span>
@@ -440,7 +477,7 @@ function renderCart() {
     ${
       discount > 0
         ? `<div style="display:flex; justify-content:space-between; color:var(--success);">
-             <span>Diskon (AMIBARU10 - 10%)</span>
+             <span>Diskon (${escapeHtml(activeCode)} - ${discountPct}%)</span>
              <strong>- ${formatRp(discount)}</strong>
            </div>`
         : ""
@@ -457,19 +494,21 @@ function renderCart() {
 }
 
 function applyPromo(codeRaw) {
+  const t = getTenant();
+  const validCode = (t.promoCode || "AMIBARU10").toUpperCase();
   const code = (codeRaw || "").trim().toUpperCase();
-  if (code === "AMIBARU10") {
-    appliedPromo = "AMIBARU10";
+  if (code === validCode) {
+    appliedPromo = validCode;
     saveState();
     renderCart();
-    showToast("Kode promo AMIBARU10 aktif (Diskon 10%)!");
+    showToast(`Kode promo ${validCode} aktif (Diskon ${t.promoDiscountPct || 10}%)!`);
   } else if (!code) {
     appliedPromo = null;
     saveState();
     renderCart();
     showToast("Kode promo dihapus.");
   } else {
-    showToast("Kode promo tidak dikenali. Coba: AMIBARU10");
+    showToast(`Kode promo tidak dikenali. Coba: ${validCode}`);
   }
 }
 
@@ -605,8 +644,10 @@ function openCheckoutModal() {
     return;
   }
 
+  const t = getTenant();
+  const dpPct = Number(t.dpPercent) || 30;
   const { subtotal, discount, total } = getCartTotals();
-  const dpAmount = Math.round(total * 0.3);
+  const dpAmount = Math.round(total * (dpPct / 100));
   const minDate = new Date(Date.now() + 86400000).toISOString().split("T")[0];
 
   el("checkoutBody").innerHTML = `
@@ -649,6 +690,7 @@ function openCheckoutModal() {
       <div class="field">
         <label for="eventDate">Tanggal Acara *</label>
         <input id="eventDate" type="date" class="input" required min="${minDate}" />
+        <small id="dateCapacityNotice" style="font-size:0.78rem; color:var(--muted);"></small>
       </div>
 
       <div class="field">
@@ -669,7 +711,7 @@ function openCheckoutModal() {
       <div class="field full">
         <label for="payScheme">Permintaan Pembayaran *</label>
         <select id="payScheme" class="input">
-          <option value="DP">Permintaan DP 30% (${formatRp(dpAmount)})</option>
+          <option value="DP">Permintaan DP ${dpPct}% (${formatRp(dpAmount)})</option>
           <option value="FULL">Pembayaran Penuh 100% (${formatRp(total)})</option>
         </select>
       </div>
@@ -693,6 +735,18 @@ function openCheckoutModal() {
   `;
 
   el("checkoutForm").onsubmit = handleCheckoutSubmit;
+  el("eventDate").onchange = () => {
+    const notice = el("dateCapacityNotice");
+    if (!notice || !window.AmiPlatform) return;
+    const cap = AmiPlatform.checkDateCapacity(orders, el("eventDate").value);
+    if (cap.available) {
+      notice.style.color = "var(--success)";
+      notice.textContent = `✓ Jadwal tersedia (Sisa kuota tim hari itu: ${cap.remaining} dari ${cap.limit} acara)`;
+    } else {
+      notice.style.color = "var(--danger)";
+      notice.textContent = `⚠ Kuota harian penuh (${cap.booked}/${cap.limit} acara). Disarankan pilih tanggal lain atau konfirmasi WA.`;
+    }
+  };
 
   closeAllOverlays();
   el("overlay").classList.add("open");
@@ -744,15 +798,19 @@ function generateOrderId() {
 
 function handleCheckoutSubmit(e) {
   e.preventDefault();
+  const clean = (v) =>
+    window.AmiPlatform ? AmiPlatform.sanitizeText(v) : String(v ?? "").trim();
+  const t = getTenant();
+  const dpPct = Number(t.dpPercent) || 30;
   const totals = getCartTotals();
   const formData = {
-    customerName: el("custName").value.trim(),
-    customerPhone: el("custPhone").value.trim(),
+    customerName: clean(el("custName").value),
+    customerPhone: clean(el("custPhone").value),
     eventDate: el("eventDate").value,
-    eventTheme: el("eventTheme").value,
-    eventAddress: el("eventAddress").value.trim(),
+    eventTheme: clean(el("eventTheme").value),
+    eventAddress: clean(el("eventAddress").value),
     scheme: el("payScheme").value,
-    notes: el("eventNotes").value.trim() || "-"
+    notes: clean(el("eventNotes").value) || "-"
   };
 
   const errorBox = el("checkoutError");
@@ -769,19 +827,20 @@ function handleCheckoutSubmit(e) {
   if (errorBox) errorBox.style.display = "none";
 
   const { subtotal, discount, total } = totals;
-  const dueNow = formData.scheme === "DP" ? Math.round(total * 0.3) : total;
+  const dueNow = formData.scheme === "DP" ? Math.round(total * (dpPct / 100)) : total;
   const orderId = generateOrderId();
 
   const order = {
     invoice: orderId,
     orderId,
+    tenantId: t.tenantId || "ami-decoration",
     createdAt: new Date().toLocaleString("id-ID"),
     customerName: formData.customerName,
     customerPhone: formData.customerPhone,
     eventDate: formData.eventDate,
     eventTheme: formData.eventTheme,
     eventAddress: formData.eventAddress,
-    payScheme: formData.scheme === "DP" ? "DP 30%" : "Pembayaran Penuh 100%",
+    payScheme: formData.scheme === "DP" ? `DP ${dpPct}%` : "Pembayaran Penuh 100%",
     payMethod: "WhatsApp Admin",
     promoCode: appliedPromo || null,
     notes: formData.notes,
@@ -868,7 +927,8 @@ function buildOrderSummaryText(order) {
 
 function buildWhatsAppUrl(order) {
   const summaryText = buildOrderSummaryText(order);
-  return `https://wa.me/${WHATSAPP_ADMIN}?text=${encodeURIComponent(summaryText)}`;
+  const waNum = getTenant().whatsapp || WHATSAPP_ADMIN_DEFAULT;
+  return `https://wa.me/${waNum}?text=${encodeURIComponent(summaryText)}`;
 }
 
 function openWhatsAppCheckout(waUrl) {
@@ -918,15 +978,43 @@ function showOrderConfirmation(order, waUrl, waOpened) {
         <div><strong>Permintaan Bayar:</strong> ${escapeHtml(order.payScheme)} (${formatRp(order.dueNow)})</div>
       </div>
 
+      <div id="sandboxGatewayPanel" style="margin-top:14px; background:#f8fbff; border:1px dashed #93c5fd; border-radius:12px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <strong style="font-size:0.88rem; color:var(--cobalt-dark);">💳 Payment Gateway Sandbox (Simulasi Otomatis)</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">Uji pembayaran QRIS / Virtual Account tanpa uang asli — status langsung sinkron ke ERP &amp; SCM.</div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="simulateSandboxPayBtn">
+            Bayar Sandbox ${formatRp(order.dueNow)}
+          </button>
+        </div>
+      </div>
+
       <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
         <a href="${waUrl}" target="_blank" rel="noopener noreferrer" id="retryWaBtn" class="btn btn-amber">
           ${waOpened ? "Buka WhatsApp Admin Lagi" : "Coba Buka WhatsApp Kembali"}
         </a>
-        <button type="button" class="btn btn-primary" id="copyInvoiceBtn">Salin Detail Invoice</button>
+        <button type="button" class="btn btn-outline" id="copyInvoiceBtn">Salin Detail Invoice</button>
         <button type="button" class="btn btn-outline" onclick="closeAllOverlays(); document.getElementById('riwayat').scrollIntoView({behavior:'smooth'});">Tutup</button>
       </div>
     </div>
   `;
+
+  el("simulateSandboxPayBtn").onclick = () => {
+    const targetOrder = orders.find((o) => o.invoice === order.invoice);
+    if (!targetOrder) return;
+    const isFull = (targetOrder.dueNow || 0) >= (targetOrder.total || 0);
+    targetOrder.status = isFull ? "Lunas" : "DP Terkonfirmasi";
+    targetOrder.payMethod = "Sandbox QRIS / VA (" + "SBX-" + Math.floor(100000 + Math.random() * 900000) + ")";
+    saveState();
+    renderOrders();
+    el("sandboxGatewayPanel").innerHTML = `
+      <div style="color:var(--success); font-weight:700; font-size:0.9rem;">
+        ✓ Pembayaran Sandbox Berhasil! Status pesanan otomatis diperbarui ke "${escapeHtml(targetOrder.status)}" dan tersinkronisasi ke ERP &amp; SCM Admin.
+      </div>
+    `;
+    showToast(`Pembayaran Sandbox ${order.invoice} sukses (${targetOrder.status})!`);
+  };
 
   el("copyInvoiceBtn").onclick = async () => {
     try {
@@ -953,15 +1041,22 @@ function renderOrders() {
     .map((order) => {
       const waUrl = buildWhatsAppUrl(order);
       const items = Array.isArray(order.items) ? order.items : [];
+      const maskedPhone = window.AmiPlatform
+        ? AmiPlatform.maskPhone(order.customerPhone)
+        : escapeHtml(order.customerPhone);
+      const maskedAddr = window.AmiPlatform
+        ? AmiPlatform.maskAddress(order.eventAddress)
+        : escapeHtml(order.eventAddress);
       return `
       <div class="order-card">
         <div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong>${escapeHtml(order.invoice)}</strong>
             <span class="status-pill">${escapeHtml(order.status || order.payScheme)}</span>
+            <span style="font-size:0.74rem; color:var(--muted);">🔒 PII Protected</span>
           </div>
           <div style="font-size:0.9rem; margin-top:4px;">
-            ${escapeHtml(order.customerName)} • Acara: <strong>${escapeHtml(order.eventDate)}</strong> • Tema: ${escapeHtml(order.eventTheme || "-")}
+            ${escapeHtml(order.customerName)} (${escapeHtml(maskedPhone)}) • Acara: <strong>${escapeHtml(order.eventDate)}</strong> • Lokasi: ${escapeHtml(maskedAddr)}
           </div>
           <div style="font-size:0.82rem; color:var(--muted);">
             ${items.map((i) => `${escapeHtml(i.name)} (x${i.qty})`).join(", ")}
@@ -1000,6 +1095,7 @@ function renderFaqs() {
 
 /* Initialization */
 document.addEventListener("DOMContentLoaded", () => {
+  applyTenantBranding();
   renderCatalog();
   renderCart();
   renderOrders();
@@ -1073,10 +1169,55 @@ document.addEventListener("DOMContentLoaded", () => {
   el("overlay").onclick = closeAllOverlays;
 
   el("applyPromoQuickBtn").onclick = () => {
-    applyPromo("AMIBARU10");
+    applyPromo(getTenant().promoCode || "AMIBARU10");
     openCartDrawer();
   };
   el("applyPromoBtn").onclick = () => applyPromo(el("promoInput").value);
+
+  if (el("aiAdvisorForm") && window.AmiPlatform) {
+    el("aiAdvisorForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = el("aiSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Menganalisis...";
+      try {
+        const rec = await AmiPlatform.getAiRecommendation(
+          {
+            eventType: el("aiEventType").value,
+            budget: el("aiBudget").value,
+            stylePref: el("aiStylePref").value,
+            question: el("aiQuestion").value
+          },
+          PACKAGES
+        );
+        el("aiRecTitle").textContent = `${rec.pkg.name} (${formatRp(rec.pkg.price)})`;
+        el("aiRecText").textContent = rec.advice;
+        el("aiEngineStatusBadge").textContent = rec.source;
+        el("aiRecActions").innerHTML = `
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber btn-sm" id="aiAddRecBtn">+ Masukkan Paket Ini ke Keranjang</button>
+            <button type="button" class="btn btn-outline btn-sm" style="color:#fff; border-color:rgba(255,255,255,0.4);" id="aiDetailRecBtn">Lihat Detail</button>
+          </div>
+        `;
+        el("aiAddRecBtn").onclick = () => {
+          addToCart(null, {
+            id: rec.pkg.id + "-" + Date.now(),
+            pkgId: rec.pkg.id,
+            name: rec.pkg.name,
+            category: rec.pkg.category,
+            price: rec.pkg.price,
+            note: rec.theme + " (Rekomendasi AI)",
+            isCustom: true
+          });
+          openCartDrawer();
+        };
+        el("aiDetailRecBtn").onclick = () => openDetailModal(rec.pkg.id);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Minta Rekomendasi AI";
+      }
+    };
+  }
 
   el("clearOrdersBtn").onclick = () => {
     orders = [];
@@ -1091,6 +1232,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === STORAGE_ORDERS) {
       orders = loadJson(STORAGE_ORDERS, []);
       renderOrders();
+    } else if (e.key === "ami_decoration_saas_config_v1") {
+      applyTenantBranding();
+      renderCart();
     }
   });
 });

@@ -1,0 +1,13 @@
+# Environment & Secret Keys (Jangan pernah commit API key asli ke repository!)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+config.secret.js
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/settings.json

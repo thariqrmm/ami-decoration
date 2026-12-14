@@ -424,6 +424,13 @@ function reconcileAllOrders(logNew = false) {
       }
       changed = true;
     }
+    if ((o.status === "DP Terkonfirmasi" || o.status === "Terjadwal Pasang" || o.status === "Lunas") && !o.stockAllocated) {
+      allocateOrderStock(o);
+      if (logNew) {
+        recordSync("Sandbox/CRM ➔ ERP", `Stok properti otomatis dialokasikan untuk pembayaran ${o.invoice} (${o.status}).`);
+      }
+      changed = true;
+    }
     syncOrderFinance(o);
   });
   if (changed) saveAll();
@@ -474,6 +481,8 @@ const TAB_TITLES = {
   "scm-suppliers": "SCM — Direktori Pemasok (Supplier)",
   "scm-procurement": "SCM — Pengadaan (PO) & Logistik Acara",
   "crm-orders": "CRM — Pelanggan, Pesanan & Layanan",
+  "security-test": "Keamanan API Key, Proteksi PII & Uji Integrasi",
+  saas: "Konfigurasi Multi-Tenant & White-Label SaaS",
   settings: "Pengaturan Keamanan & Cadangan Data"
 };
 
@@ -786,7 +795,7 @@ function renderCrmDirectory() {
             .map(
               (c) => `<tr>
                 <td><strong>${escapeHtml(c.name)}</strong></td>
-                <td>${escapeHtml(c.phone)}</td>
+                <td>${escapeHtml(formatDisplayPhone(c.phone))}</td>
                 <td>${c.ordersCount}x</td>
                 <td>${formatRp(c.totalSpent)}</td>
                 <td>${escapeHtml(c.lastEvent)}</td>
@@ -822,8 +831,8 @@ function renderOrdersTable(containerId, list, compact = false) {
           const cls = st === "Selesai" || st === "Lunas" ? "badge-ok" : st === "Dibatalkan" ? "badge-bad" : "badge-warn";
           return `<tr>
             <td><strong>${escapeHtml(o.invoice)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(o.createdAt || "")}</div></td>
-            <td>${escapeHtml(o.customerName)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(o.customerPhone)}</div></td>
-            <td>${escapeHtml(o.eventDate)} • ${escapeHtml(o.eventTheme)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(o.eventAddress)}</div></td>
+            <td>${escapeHtml(o.customerName)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(formatDisplayPhone(o.customerPhone))}</div></td>
+            <td>${escapeHtml(o.eventDate)} • ${escapeHtml(o.eventTheme)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(formatDisplayAddress(o.eventAddress))}</div></td>
             <td><strong>${formatRp(o.total)}</strong><div style="font-size:0.78rem;color:var(--muted);">Masuk: ${formatRp(getOrderPaidAmount(o))}</div></td>
             <td>
               ${
@@ -843,6 +852,116 @@ function renderOrdersTable(containerId, list, compact = false) {
   </table>`;
 }
 
+function formatDisplayPhone(phone) {
+  if (window.AmiPlatform && AmiPlatform.isPiiMaskedDefault()) {
+    return AmiPlatform.maskPhone(phone);
+  }
+  return phone || "-";
+}
+
+function formatDisplayAddress(addr) {
+  if (window.AmiPlatform && AmiPlatform.isPiiMaskedDefault()) {
+    return AmiPlatform.maskAddress(addr);
+  }
+  return addr || "-";
+}
+
+function renderSecurityAndTests() {
+  if (!window.AmiPlatform || !el("piiStatusLabel")) return;
+  const masked = AmiPlatform.isPiiMaskedDefault();
+  el("piiStatusLabel").textContent = `Mode Samarkan PII: ${masked ? "AKTIF (Aman)" : "NONAKTIF (Terbuka Sementara)"}`;
+
+  const meta = AmiPlatform.getVaultMetadata();
+  const unlocked = Boolean(AmiPlatform.getUnlockedApiKey());
+  if (el("vaultStatusBadge")) {
+    el("vaultStatusBadge").textContent = unlocked
+      ? "Vault Terbuka (Session)"
+      : meta
+      ? "Vault Terkunci (AES-256-GCM)"
+      : "0 Hardcoded Key";
+  }
+  if (el("vaultMetaBox")) {
+    el("vaultMetaBox").innerHTML = meta
+      ? `Algoritma: <strong>${escapeHtml(meta.alg)}</strong> • Cipher: <code>${escapeHtml(meta.cipherPreview)}</code>`
+      : `Belum ada API Key tersimpan di Vault lokal browser.`;
+  }
+
+  if (window.AmiTestSuite && el("mitraTrialTableWrap")) {
+    el("mitraTrialTableWrap").innerHTML = `<table>
+      <thead><tr><th>Iterasi</th><th>Temuan / Masalah Mitra</th><th>Solusi &amp; Perbaikan Sistem</th><th>Status</th></tr></thead>
+      <tbody>
+        ${AmiTestSuite.MITRA_TRIAL_LOG.map(
+          (row) => `<tr>
+            <td><strong>${escapeHtml(row.iterasi)}</strong></td>
+            <td>${escapeHtml(row.temuan)}</td>
+            <td>${escapeHtml(row.perbaikan)}</td>
+            <td><span class="badge badge-ok">${escapeHtml(row.status)}</span></td>
+          </tr>`
+        ).join("")}
+      </tbody>
+    </table>`;
+  }
+
+  renderIntegrationResultsTable();
+}
+
+function renderIntegrationResultsTable() {
+  if (!window.AmiTestSuite || !el("integrationTestTableWrap")) return;
+  const list = AmiTestSuite.getLastResults();
+  if (!list.length) {
+    el("testSummaryBanner").innerHTML = "";
+    el("integrationTestTableWrap").innerHTML = `<p style="color:var(--muted); margin:0;">Klik tombol <strong>"▶ Jalankan 8 Uji Integrasi"</strong> untuk mengeksekusi pengujian otomatis ERP–SCM–CRM &amp; Keamanan lalu mengisi tabel hasil uji di bawah ini.</p>`;
+    return;
+  }
+  const passedCount = list.filter((r) => r.passed).length;
+  el("testSummaryBanner").innerHTML = `
+    <div style="padding:10px 14px; border-radius:10px; background:${passedCount === list.length ? "var(--success-bg)" : "var(--warn-bg)"}; color:${passedCount === list.length ? "var(--success)" : "var(--warn)"}; font-weight:700; font-size:0.88rem;">
+      Hasil Pengujian Otomatis: ${passedCount} / ${list.length} Skenario LULUS (${escapeHtml(list[0]?.timestamp || "")})
+    </div>
+  `;
+  el("integrationTestTableWrap").innerHTML = `<table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Modul</th>
+        <th>Skenario &amp; Input Uji</th>
+        <th>Hasil Diharapkan</th>
+        <th>Hasil Aktual</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${list
+        .map(
+          (r) => `<tr>
+            <td><strong>${escapeHtml(r.id)}</strong></td>
+            <td><span class="badge badge-info">${escapeHtml(r.modules)}</span></td>
+            <td>${escapeHtml(r.scenario)}</td>
+            <td>${escapeHtml(r.expected)}</td>
+            <td>${escapeHtml(r.actual)}</td>
+            <td><span class="badge ${r.passed ? "badge-ok" : "badge-bad"}">${escapeHtml(r.status)}</span></td>
+          </tr>`
+        )
+        .join("")}
+    </tbody>
+  </table>`;
+}
+
+function renderSaasPanel() {
+  if (!window.AmiPlatform || !el("saasConfigForm")) return;
+  const cfg = AmiPlatform.getTenantConfig();
+  el("saasBrandName").value = cfg.brandName || "";
+  el("saasShortCode").value = cfg.shortCode || "AD";
+  el("saasTagline").value = cfg.tagline || "";
+  el("saasWhatsapp").value = cfg.whatsapp || "";
+  el("saasPlan").value = cfg.plan || "Pro Business SaaS";
+  el("saasPromoCode").value = cfg.promoCode || "AMIBARU10";
+  el("saasPromoPct").value = cfg.promoDiscountPct || 10;
+  el("saasDpPct").value = cfg.dpPercent || 30;
+  el("saasMaxDaily").value = cfg.maxDailyEvents || 3;
+  if (el("saasPlanBadge")) el("saasPlanBadge").textContent = cfg.plan || "Pro Business SaaS";
+}
+
 function renderAll() {
   renderDashboard();
   renderFinance();
@@ -851,6 +970,8 @@ function renderAll() {
   renderProcurementAndLogistics();
   renderCrmDirectory();
   renderOrdersTable("crmOrdersTableWrap", ordersState, false);
+  renderSecurityAndTests();
+  renderSaasPanel();
 }
 
 /* Mutations */
@@ -1206,6 +1327,134 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAll();
     showToast("Data demo ERP & SCM dikembalikan ke awal.");
   };
+
+  /* Wiring Keamanan, Vault API Key, Uji Integrasi & Multi-Tenant SaaS */
+  if (el("togglePiiMaskBtn") && window.AmiPlatform) {
+    el("togglePiiMaskBtn").onclick = () => {
+      const next = !AmiPlatform.isPiiMaskedDefault();
+      AmiPlatform.setPiiMaskedDefault(next);
+      recordSync("Audit Privasi", `Mode penyamaran PII pelanggan diubah menjadi ${next ? "AKTIF" : "TERBUKA"} oleh Admin.`);
+      saveAll();
+      renderAll();
+      showToast(`Mode Samarkan PII: ${next ? "AKTIF" : "TERBUKA"}`);
+    };
+  }
+
+  if (el("apiVaultForm") && window.AmiPlatform) {
+    el("apiVaultForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const apiKey = el("vaultApiKey").value.trim();
+      const pass = el("vaultPassphrase").value;
+      try {
+        if (apiKey) {
+          await AmiPlatform.saveEncryptedApiKey(apiKey, pass);
+          recordSync("Keamanan API", "API Key dienkripsi (AES-256-GCM) ke Vault & diaktifkan untuk sesi ini.");
+          showToast("API Key berhasil dienkripsi & disimpan ke Vault!");
+        } else {
+          await AmiPlatform.unlockApiKey(pass);
+          recordSync("Keamanan API", "Vault API Key berhasil dibuka ke sessionStorage.");
+          showToast("Vault API Key terbuka untuk sesi aktif ini!");
+        }
+        saveAll();
+        e.target.reset();
+        renderSecurityAndTests();
+      } catch (err) {
+        showToast("Gagal memproses Vault: " + (err.message || "Passphrase salah"));
+      }
+    };
+  }
+
+  if (el("clearVaultBtn") && window.AmiPlatform) {
+    el("clearVaultBtn").onclick = () => {
+      AmiPlatform.clearApiVault();
+      recordSync("Keamanan API", "Vault API Key dibersihkan dari browser.");
+      saveAll();
+      renderSecurityAndTests();
+      showToast("Vault API Key dihapus.");
+    };
+  }
+
+  if (el("runTestsBtn") && window.AmiTestSuite) {
+    el("runTestsBtn").onclick = async () => {
+      const res = await AmiTestSuite.runAllIntegrationTests();
+      const passed = res.filter((r) => r.passed).length;
+      recordSync("QA Uji Integrasi", `Menjalankan ${res.length} skenario uji integrasi otomatis: ${passed}/${res.length} LULUS.`);
+      saveAll();
+      renderAll();
+      showToast(`Uji Integrasi selesai: ${passed}/${res.length} LULUS!`);
+    };
+  }
+
+  if (el("downloadTestsCsvBtn") && window.AmiTestSuite) {
+    el("downloadTestsCsvBtn").onclick = async () => {
+      if (!AmiTestSuite.getLastResults().length) {
+        await AmiTestSuite.runAllIntegrationTests();
+        renderIntegrationResultsTable();
+      }
+      const csv = AmiTestSuite.exportTestsToCsv();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tabel-uji-integrasi-ami-decoration.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Tabel Uji Integrasi (CSV) berhasil diunduh!");
+    };
+  }
+
+  if (el("copyTestsBtn") && window.AmiTestSuite) {
+    el("copyTestsBtn").onclick = async () => {
+      if (!AmiTestSuite.getLastResults().length) {
+        await AmiTestSuite.runAllIntegrationTests();
+        renderIntegrationResultsTable();
+      }
+      const rows = AmiTestSuite.getLastResults().map((r) =>
+        [r.id, r.modules, r.scenario, r.expected, r.actual, r.status].join("\t")
+      );
+      const tsv = ["ID\tModul\tSkenario\tHasil Diharapkan\tHasil Aktual\tStatus", ...rows].join("\n");
+      try {
+        await navigator.clipboard.writeText(tsv);
+        showToast("Tabel uji disalin! Tinggal Paste (Ctrl+V) ke Google Sheets / Excel.");
+      } catch {
+        showToast("Gagal menyalin otomatis, gunakan tombol Unduh CSV.");
+      }
+    };
+  }
+
+  if (el("saasConfigForm") && window.AmiPlatform) {
+    el("saasConfigForm").onsubmit = (e) => {
+      e.preventDefault();
+      const saved = AmiPlatform.saveTenantConfig({
+        brandName: el("saasBrandName").value,
+        shortCode: el("saasShortCode").value,
+        tagline: el("saasTagline").value,
+        whatsapp: el("saasWhatsapp").value,
+        plan: el("saasPlan").value,
+        promoCode: el("saasPromoCode").value,
+        promoDiscountPct: Number(el("saasPromoPct").value),
+        dpPercent: Number(el("saasDpPct").value),
+        maxDailyEvents: Number(el("saasMaxDaily").value)
+      });
+      recordSync("SaaS Config", `Profil tenant diperbarui ke "${saved.brandName}" (${saved.plan}).`);
+      saveAll();
+      renderAll();
+      showToast(`Konfigurasi SaaS "${saved.brandName}" diterapkan!`);
+    };
+
+    document.querySelectorAll("[data-preset-tenant]").forEach((btn) => {
+      btn.onclick = () => {
+        const key = btn.dataset.presetTenant;
+        const preset = AmiPlatform.PRESET_TENANTS[key];
+        if (!preset) return;
+        AmiPlatform.saveTenantConfig(preset);
+        recordSync("SaaS Multi-Tenant", `Tenant aktif dialihkan ke preset "${preset.brandName}".`);
+        saveAll();
+        renderAll();
+        showToast(`Tenant "${preset.brandName}" diaktifkan!`);
+      };
+    });
+  }
 
   /* Sinkronisasi real-time lintas tab browser (index.html <-> admin.html) */
   window.addEventListener("storage", (e) => {
