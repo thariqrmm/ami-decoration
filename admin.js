@@ -632,54 +632,153 @@ function renderDashboard() {
     : `<p style="color:var(--muted); margin:0;">Belum ada aktivitas sinkronisasi. Coba ubah status pesanan CRM, buat PO SCM, atau terima barang untuk melihat pembaruan otomatis antar modul.</p>`;
 }
 
+const FINANCE_CATEGORIES = {
+  income: [
+    "Setoran Modal / Investasi",
+    "Pendapatan Lain (Non-Pesanan)",
+    "Refund / Cashback Vendor",
+    "Bunga / Bagi Hasil Kas",
+    "Pelunasan Acara Manual"
+  ],
+  expense: [
+    "Gaji & Fee Kru",
+    "Sewa Gudang & Utilitas",
+    "Transportasi & BBM",
+    "Perawatan & Perbaikan Alat",
+    "Pemasaran & Iklan",
+    "Pembelian Bahan & Aset",
+    "Operasional & Admin Lain"
+  ]
+};
+
+function updateFinanceCategoryOptions(preferredValue = "") {
+  const typeEl = el("finType");
+  const catEl = el("finCategory");
+  if (!typeEl || !catEl) return;
+  const list = FINANCE_CATEGORIES[typeEl.value] || FINANCE_CATEGORIES.expense;
+  const options = [...list];
+  if (preferredValue && !options.includes(preferredValue)) {
+    options.unshift(preferredValue);
+  }
+  catEl.innerHTML = options
+    .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+    .join("");
+  if (preferredValue) catEl.value = preferredValue;
+}
+
+function getLedgerSource(tx) {
+  if (tx.sourceOrder) return "crm";
+  if (tx.id && String(tx.id).startsWith("tx-po-")) return "scm";
+  return "manual";
+}
+
+function getLedgerSourceBadge(source) {
+  if (source === "crm") return { label: "Pesanan CRM", cls: "badge-info" };
+  if (source === "scm") return { label: "PO SCM", cls: "badge-warn" };
+  return { label: "Non-Pesanan", cls: "badge-ok" };
+}
+
+function getFilteredLedgerWithBalance() {
+  const chronological = erpState.ledger
+    .map((tx, idx) => ({ ...tx, _idx: idx, _source: getLedgerSource(tx) }))
+    .sort((a, b) => {
+      const cmp = (a.date || "").localeCompare(b.date || "");
+      return cmp !== 0 ? cmp : b._idx - a._idx;
+    });
+
+  let running = 0;
+  chronological.forEach((tx) => {
+    const amt = Number(tx.amount) || 0;
+    running += tx.type === "income" ? amt : -amt;
+    tx.runningBalance = running;
+  });
+
+  const srcFilter = el("ledgerSourceFilter")?.value || "all";
+  const typeFilter = el("ledgerTypeFilter")?.value || "all";
+  const q = (el("ledgerSearch")?.value || "").trim().toLowerCase();
+
+  return chronological
+    .reverse()
+    .filter((tx) => {
+      if (srcFilter !== "all" && tx._source !== srcFilter) return false;
+      if (typeFilter !== "all" && tx.type !== typeFilter) return false;
+      if (q) {
+        const hay = `${tx.category || ""} ${tx.note || ""} ${tx.ref || ""} ${tx.account || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+}
+
 function renderFinance() {
   const m = computeMetrics();
+  const nonOrderIncome = erpState.ledger
+    .filter((t) => t.type === "income" && getLedgerSource(t) === "manual")
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  const crmIncomeInLedger = erpState.ledger
+    .filter((t) => t.type === "income" && getLedgerSource(t) === "crm")
+    .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
   el("financeKpis").innerHTML = `
     <div class="kpi-card">
       <small>Omzet Pesanan Aktif (CRM)</small>
       <strong>${formatRp(m.orderRevenue)}</strong>
+      <div class="kpi-sub">Masuk dari CRM: ${formatRp(crmIncomeInLedger)}</div>
     </div>
     <div class="kpi-card">
       <small>Total Kas Masuk (ERP Ledger)</small>
       <strong style="color:var(--success);">${formatRp(m.totalCashIn)}</strong>
+      <div class="kpi-sub">Non-Pesanan / Manual: ${formatRp(nonOrderIncome)}</div>
     </div>
     <div class="kpi-card">
       <small>Total Pengeluaran (Ops + PO)</small>
       <strong style="color:var(--danger);">${formatRp(m.totalExpense)}</strong>
+      <div class="kpi-sub">Termasuk biaya PO &amp; operasional</div>
     </div>
     <div class="kpi-card">
       <small>Saldo Laba Bersih</small>
       <strong>${formatRp(m.netProfit)}</strong>
+      <div class="kpi-sub">Saldo akhir buku kas ERP</div>
     </div>
   `;
 
-  const rows = [...erpState.ledger].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const rows = getFilteredLedgerWithBalance();
   el("ledgerTableWrap").innerHTML = rows.length
     ? `<table>
-        <thead><tr><th>Tanggal</th><th>Kategori</th><th>Keterangan</th><th>Nominal</th><th></th></tr></thead>
+        <thead><tr><th>Tanggal</th><th>Sumber &amp; Akun</th><th>Kategori</th><th>Keterangan / Ref</th><th>Nominal</th><th>Saldo</th><th>Aksi</th></tr></thead>
         <tbody>
           ${rows
-            .map(
-              (tx) => `<tr>
-                <td>${escapeHtml(tx.date)}</td>
+            .map((tx) => {
+              const badge = getLedgerSourceBadge(tx._source);
+              return `<tr>
+                <td style="white-space:nowrap;">${escapeHtml(tx.date)}</td>
+                <td>
+                  <span class="badge ${badge.cls}">${escapeHtml(badge.label)}</span>
+                  <div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(tx.account || "Kas Umum")}</div>
+                </td>
                 <td><span class="badge ${tx.type === "income" ? "badge-ok" : "badge-bad"}">${escapeHtml(tx.category)}</span></td>
-                <td>${escapeHtml(tx.note)}</td>
-                <td style="font-weight:700; color:${tx.type === "income" ? "var(--success)" : "var(--danger)"};">
+                <td>
+                  ${escapeHtml(tx.note)}
+                  ${tx.ref ? `<div style="font-size:0.75rem;color:var(--muted);">Ref: ${escapeHtml(tx.ref)}</div>` : ""}
+                </td>
+                <td style="font-weight:700; white-space:nowrap; color:${tx.type === "income" ? "var(--success)" : "var(--danger)"};">
                   ${tx.type === "income" ? "+" : "-"} ${formatRp(tx.amount)}
                 </td>
-                <td>
+                <td style="font-weight:700; white-space:nowrap;">${formatRp(tx.runningBalance)}</td>
+                <td style="white-space:nowrap;">
                   ${
-                    tx.sourceOrder
-                      ? `<span class="badge badge-info">Auto CRM</span>`
-                      : `<button type="button" class="btn btn-danger btn-sm" onclick="deleteLedgerTx('${escapeHtml(tx.id)}')">Hapus</button>`
+                    tx._source === "manual"
+                      ? `<button type="button" class="btn btn-outline btn-sm" onclick="editLedgerTx('${escapeHtml(tx.id)}')">Edit</button>
+                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteLedgerTx('${escapeHtml(tx.id)}')">Hapus</button>`
+                      : `<span class="badge badge-info">${tx._source === "crm" ? "Auto CRM" : "Auto SCM"}</span>`
                   }
                 </td>
-              </tr>`
-            )
+              </tr>`;
+            })
             .join("")}
         </tbody>
       </table>`
-    : `<p style="color:var(--muted);">Belum ada transaksi buku kas.</p>`;
+    : `<p style="color:var(--muted);">Tidak ada transaksi buku kas yang cocok dengan filter.</p>`;
 }
 
 function renderInventory() {
@@ -1025,8 +1124,33 @@ function renderAll() {
 }
 
 /* Mutations */
+window.editLedgerTx = (id) => {
+  const tx = erpState.ledger.find((t) => t.id === id);
+  if (!tx || getLedgerSource(tx) !== "manual") return;
+  el("finEditId").value = tx.id;
+  el("finType").value = tx.type === "income" ? "income" : "expense";
+  updateFinanceCategoryOptions(tx.category);
+  if (el("finAccount")) el("finAccount").value = tx.account || "Kas Tunai";
+  if (el("finRef")) el("finRef").value = tx.ref || "";
+  el("finAmount").value = Number(tx.amount) || 0;
+  el("finDate").value = tx.date || new Date().toISOString().slice(0, 10);
+  el("finNote").value = tx.note || "";
+  if (el("finSubmitBtn")) el("finSubmitBtn").textContent = "Simpan Perubahan";
+  if (el("finCancelEditBtn")) el("finCancelEditBtn").classList.remove("hidden");
+  el("financeForm")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+};
+
 window.deleteLedgerTx = (id) => {
   erpState.ledger = erpState.ledger.filter((t) => t.id !== id);
+  if (el("finEditId") && el("finEditId").value === id) {
+    el("finEditId").value = "";
+    el("financeForm")?.reset();
+    el("finDate").value = new Date().toISOString().slice(0, 10);
+    updateFinanceCategoryOptions();
+    if (el("finSubmitBtn")) el("finSubmitBtn").textContent = "+ Simpan ke Buku Kas";
+    if (el("finCancelEditBtn")) el("finCancelEditBtn").classList.add("hidden");
+  }
+  recordSync("ERP Kas", "Transaksi buku kas non-pesanan dihapus.");
   saveAll();
   renderAll();
   showToast("Transaksi dihapus dari buku kas.");
@@ -1172,6 +1296,56 @@ function exportBackup() {
 /* Init */
 document.addEventListener("DOMContentLoaded", () => {
   el("finDate").value = new Date().toISOString().slice(0, 10);
+  updateFinanceCategoryOptions();
+
+  el("finType").onchange = () => updateFinanceCategoryOptions();
+
+  if (el("finCancelEditBtn")) {
+    el("finCancelEditBtn").onclick = () => {
+      el("finEditId").value = "";
+      el("financeForm").reset();
+      el("finDate").value = new Date().toISOString().slice(0, 10);
+      updateFinanceCategoryOptions();
+      el("finSubmitBtn").textContent = "+ Simpan ke Buku Kas";
+      el("finCancelEditBtn").classList.add("hidden");
+    };
+  }
+
+  ["ledgerSourceFilter", "ledgerTypeFilter"].forEach((id) => {
+    if (el(id)) el(id).onchange = renderFinance;
+  });
+  if (el("ledgerSearch")) el("ledgerSearch").oninput = renderFinance;
+
+  if (el("exportLedgerCsvBtn")) {
+    el("exportLedgerCsvBtn").onclick = () => {
+      const rows = getFilteredLedgerWithBalance();
+      const header = ["Tanggal", "Sumber", "Akun", "Jenis", "Kategori", "No Ref", "Keterangan", "Nominal", "Saldo Berjalan"];
+      const csvRows = rows.map((tx) =>
+        [
+          tx.date || "",
+          getLedgerSourceBadge(tx._source).label,
+          tx.account || "Kas Umum",
+          tx.type === "income" ? "Pemasukan" : "Pengeluaran",
+          tx.category || "",
+          tx.ref || "",
+          tx.note || "",
+          tx.type === "income" ? Number(tx.amount) || 0 : -(Number(tx.amount) || 0),
+          tx.runningBalance || 0
+        ]
+          .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const blob = new Blob([[header.join(","), ...csvRows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `buku-kas-ami-decoration-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV Buku Kas berhasil diunduh!");
+    };
+  }
+
   if (el("crmEventDate")) {
     el("crmEventDate").value = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
   }
@@ -1206,21 +1380,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
   el("financeForm").onsubmit = (e) => {
     e.preventDefault();
-    const tx = {
-      id: "tx-" + Date.now(),
+    const editId = el("finEditId")?.value || "";
+    const txData = {
       date: el("finDate").value,
       type: el("finType").value,
       category: el("finCategory").value,
+      account: el("finAccount") ? el("finAccount").value : "Kas Tunai",
+      ref: el("finRef") ? el("finRef").value.trim() : "",
       note: el("finNote").value.trim(),
-      amount: Number(el("finAmount").value)
+      amount: Number(el("finAmount").value),
+      source: "manual"
     };
-    erpState.ledger.unshift(tx);
-    recordSync("ERP Kas", `Transaksi ${tx.type === "income" ? "pemasukan" : "pengeluaran"} ${formatRp(tx.amount)} dicatat (${tx.category}).`);
+
+    if (editId) {
+      const idx = erpState.ledger.findIndex((t) => t.id === editId);
+      if (idx >= 0) {
+        erpState.ledger[idx] = { ...erpState.ledger[idx], ...txData };
+        recordSync("ERP Kas", `Transaksi non-pesanan diperbarui: ${txData.type === "income" ? "+" : "-"}${formatRp(txData.amount)} (${txData.category}).`);
+        showToast("Perubahan transaksi buku kas disimpan.");
+      }
+    } else {
+      erpState.ledger.unshift({ id: "tx-man-" + Date.now(), ...txData });
+      recordSync("ERP Kas", `Transaksi non-pesanan ${txData.type === "income" ? "pemasukan" : "pengeluaran"} ${formatRp(txData.amount)} dicatat (${txData.category}).`);
+      showToast("Transaksi non-pesanan disimpan ke buku kas ERP.");
+    }
+
     saveAll();
+    if (el("finEditId")) el("finEditId").value = "";
     e.target.reset();
     el("finDate").value = new Date().toISOString().slice(0, 10);
+    updateFinanceCategoryOptions();
+    if (el("finSubmitBtn")) el("finSubmitBtn").textContent = "+ Simpan ke Buku Kas";
+    if (el("finCancelEditBtn")) el("finCancelEditBtn").classList.add("hidden");
     renderAll();
-    showToast("Transaksi disimpan ke buku kas ERP.");
   };
 
   el("inventoryForm").onsubmit = (e) => {

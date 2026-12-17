@@ -159,26 +159,42 @@
           <div class="grid-2" style="margin-top:18px;">
             <div class="card">
               <div class="card-head">
-                <h3>Catat Transaksi Keuangan Manual</h3>
-                <span class="badge badge-info">Pemasukan / Pengeluaran</span>
+                <h3>Catat Transaksi Buku Kas (Non-Pesanan)</h3>
+                <span class="badge badge-info">Manual / Non-Pesanan</span>
               </div>
               <form id="financeForm" class="form-grid">
+                <input type="hidden" id="finEditId" />
                 <div class="field">
-                  <label for="finType">Jenis</label>
+                  <label for="finType">Jenis Transaksi</label>
                   <select id="finType" class="input">
-                    <option value="expense">Pengeluaran Operasional</option>
-                    <option value="income">Pemasukan Lain / Pelunasan</option>
+                    <option value="expense">Pengeluaran Operasional / Umum</option>
+                    <option value="income">Pemasukan Non-Pesanan (Modal / Lainnya)</option>
                   </select>
                 </div>
                 <div class="field">
                   <label for="finCategory">Kategori</label>
                   <select id="finCategory" class="input">
-                    <option value="Kru & Pemasangan">Kru &amp; Pemasangan</option>
-                    <option value="Transportasi">Transportasi &amp; BBM</option>
-                    <option value="Pembelian Bahan">Pembelian Bahan</option>
-                    <option value="Pelunasan Acara">Pelunasan Acara</option>
-                    <option value="Operasional Lain">Operasional Lain</option>
+                    <option value="Gaji &amp; Fee Kru">Gaji &amp; Fee Kru</option>
+                    <option value="Sewa Gudang &amp; Utilitas">Sewa Gudang &amp; Utilitas</option>
+                    <option value="Transportasi &amp; BBM">Transportasi &amp; BBM</option>
+                    <option value="Perawatan &amp; Perbaikan Alat">Perawatan &amp; Perbaikan Alat</option>
+                    <option value="Pemasaran &amp; Iklan">Pemasaran &amp; Iklan</option>
+                    <option value="Pembelian Bahan &amp; Aset">Pembelian Bahan &amp; Aset</option>
+                    <option value="Operasional &amp; Admin Lain">Operasional &amp; Admin Lain</option>
                   </select>
+                </div>
+                <div class="field">
+                  <label for="finAccount">Akun / Metode Kas</label>
+                  <select id="finAccount" class="input">
+                    <option value="Kas Tunai">Kas Tunai</option>
+                    <option value="Bank BCA">Bank BCA</option>
+                    <option value="Bank Mandiri">Bank Mandiri</option>
+                    <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="finRef">No. Bukti / Ref (Opsional)</label>
+                  <input id="finRef" class="input" placeholder="Contoh: KAS-001 / NOTA-12" />
                 </div>
                 <div class="field">
                   <label for="finAmount">Nominal (Rp)</label>
@@ -190,10 +206,11 @@
                 </div>
                 <div class="field full">
                   <label for="finNote">Keterangan</label>
-                  <input id="finNote" class="input" required placeholder="Contoh: Fee 2 kru bongkar pasang Lamaran" />
+                  <input id="finNote" class="input" required placeholder="Contoh: Setoran modal, bayar sewa gudang, listrik, atau fee kru" />
                 </div>
-                <div class="field full">
-                  <button type="submit" class="btn btn-primary">Simpan ke Buku Kas ERP</button>
+                <div class="field full" style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="submit" id="finSubmitBtn" class="btn btn-primary">+ Simpan ke Buku Kas</button>
+                  <button type="button" id="finCancelEditBtn" class="btn btn-outline hidden">Batal Edit</button>
                 </div>
               </form>
             </div>
@@ -201,6 +218,21 @@
             <div class="card">
               <div class="card-head">
                 <h3>Ringkasan Buku Kas (Ledger)</h3>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                  <select id="ledgerSourceFilter" class="input" style="width:auto; min-width:140px; padding:6px 10px; font-size:0.82rem;" aria-label="Filter sumber transaksi">
+                    <option value="all">Semua Sumber</option>
+                    <option value="manual">Non-Pesanan / Manual</option>
+                    <option value="crm">Dari Pesanan CRM</option>
+                    <option value="scm">Dari PO SCM</option>
+                  </select>
+                  <select id="ledgerTypeFilter" class="input" style="width:auto; min-width:120px; padding:6px 10px; font-size:0.82rem;" aria-label="Filter jenis transaksi">
+                    <option value="all">Semua Jenis</option>
+                    <option value="income">Pemasukan (+)</option>
+                    <option value="expense">Pengeluaran (-)</option>
+                  </select>
+                  <input id="ledgerSearch" class="input" style="width:170px; padding:6px 10px; font-size:0.82rem;" placeholder="Cari keterangan / ref..." aria-label="Cari transaksi ledger" />
+                  <button type="button" id="exportLedgerCsvBtn" class="btn btn-outline btn-sm">⬇ CSV</button>
+                </div>
               </div>
               <div class="table-wrap" id="ledgerTableWrap"></div>
             </div>
