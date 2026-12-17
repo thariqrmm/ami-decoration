@@ -250,8 +250,8 @@ const STEPS_DATA = [
   },
   {
     title: "Langkah 04 — Checkout & Kunci Jadwal Armada",
-    text: "Cek ketersediaan tanggal acara secara instan, pakai kode promo aktif, dan konfirmasi booking via Sandbox atau WhatsApp Admin.",
-    cta: "Buka Formulir Checkout",
+    text: "Cek ketersediaan tanggal acara secara instan, pakai kode promo aktif, dan konfirmasi bukti transfer DP secara manual melalui WhatsApp Admin.",
+    cta: "Buka Formulir Booking",
     action: "checkout"
   },
   {
@@ -311,17 +311,21 @@ function applyTenantBranding() {
   if (el("brandTaglineHeader")) el("brandTaglineHeader").textContent = t.tagline;
   if (el("heroEyebrow")) el("heroEyebrow").textContent = `${t.shortCode || "AD"} • Event Production, Rental Alat & Dekorasi`;
   if (el("heroBrandHighlight")) el("heroBrandHighlight").textContent = t.brandName;
+  if (el("aboutBrandName")) el("aboutBrandName").textContent = t.brandName;
   if (el("footerBrandName")) el("footerBrandName").textContent = `${t.brandName} (${t.shortCode || "AD"})`;
   if (el("footerPromoCode")) el("footerPromoCode").textContent = t.promoCode;
+  const waHref = `https://wa.me/${t.whatsapp || WHATSAPP_ADMIN_DEFAULT}`;
+  if (el("aboutWaLink")) el("aboutWaLink").href = waHref;
+  if (el("footerWaLink")) el("footerWaLink").href = waHref;
   if (el("promoInput")) el("promoInput").placeholder = `Kode promo (${t.promoCode})`;
   if (FAQS[3]) {
     FAQS[3].q = `Bagaimana cara memakai kode promo ${t.promoCode}?`;
-    FAQS[3].a = `Klik tombol 'Pakai Kode' di bar atas atau masukkan ${t.promoCode} pada kolom kode promo di keranjang belanja untuk mendapatkan potongan ${t.promoDiscountPct || 10}%.`;
+    FAQS[3].a = `Klik tombol 'Klaim Kode' di bar atas atau masukkan ${t.promoCode} pada kolom kode promo di keranjang belanja untuk mendapatkan potongan ${t.promoDiscountPct || 10}%.`;
   }
   if (el("aiEngineStatusBadge") && window.AmiPlatform) {
     el("aiEngineStatusBadge").textContent = AmiPlatform.getUnlockedApiKey()
-      ? "Gemini AI API Connected (Encrypted Vault)"
-      : "AI Smart Engine Ready";
+      ? "Gemini API Connected"
+      : "Smart Estimator Ready";
   }
 }
 
@@ -446,27 +450,32 @@ function renderCatalog() {
   grid.innerHTML = items
     .map((pkg) => {
       const coverStyle = pkg.photo
-        ? `style="background: linear-gradient(180deg, rgba(6, 19, 38, 0.16), rgba(6, 19, 38, 0.86)), url('${pkg.photo}') center / cover no-repeat;"`
+        ? `style="background: linear-gradient(180deg, rgba(11, 18, 30, 0.34) 0%, rgba(11, 18, 30, 0.04) 48%, rgba(11, 18, 30, 0.28) 100%), url('${pkg.photo}') center / cover no-repeat;"`
         : "";
       return `
       <article class="product-card">
         <div class="product-cover ${pkg.tone}" ${coverStyle}>
           <div class="badge-row">
             <span class="cat-badge">${escapeHtml(pkg.category)}</span>
-            ${pkg.popular ? '<span class="pop-badge">Populer</span>' : ""}
+            ${pkg.popular ? '<span class="pop-badge">Terlaris</span>' : ""}
           </div>
-          <p style="margin:14px 0 0; font-size:0.86rem; font-weight:600;">${escapeHtml(pkg.summary)}</p>
         </div>
         <div class="product-body">
           <h3>${escapeHtml(pkg.name)}</h3>
-          <div class="product-price">${formatRp(pkg.price)} <small>${escapeHtml(pkg.unitLabel || "")}</small></div>
+          <p class="product-summary">${escapeHtml(pkg.summary)}</p>
           <ul class="product-features">
             ${pkg.features.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}
           </ul>
-          <div class="product-actions">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openDetailModal('${pkg.id}')">Detail</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('${pkg.id}')">+ Keranjang</button>
-            <button type="button" class="btn btn-amber btn-sm" onclick="buyNow('${pkg.id}')">Booking</button>
+          <div class="product-card-foot">
+            <div class="product-price-block">
+              <span class="price-caption">Tarif Sewa</span>
+              <div class="product-price">${formatRp(pkg.price)} <small>${escapeHtml(pkg.unitLabel || "")}</small></div>
+            </div>
+            <div class="product-actions">
+              <button type="button" class="btn btn-outline btn-sm" onclick="openDetailModal('${pkg.id}')">Detail</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="addToCart('${pkg.id}')">+ Keranjang</button>
+              <button type="button" class="btn btn-amber btn-sm" onclick="buyNow('${pkg.id}')">Booking</button>
+            </div>
           </div>
         </div>
       </article>
@@ -704,8 +713,9 @@ function renderCustomRentalBuilder() {
     return `
       <div class="rental-row ${qty > 0 ? "selected" : ""}">
         <div class="rental-info">
+          <code class="sku-tag mono">${escapeHtml(item.sku)}</code>
           <strong>${escapeHtml(item.name)}</strong>
-          <span>${formatRp(item.price)} / ${escapeHtml(item.unit)}</span>
+          <span class="mono">${formatRp(item.price)} / ${escapeHtml(item.unit)}</span>
           <small>${escapeHtml(item.desc)}</small>
         </div>
         <div class="rental-stepper">
@@ -1211,9 +1221,9 @@ function renderOrders() {
   if (!activeVerifiedLookup) {
     if (closeBtn) closeBtn.style.display = "none";
     container.innerHTML = `
-      <div class="panel-card" style="text-align:center; color:var(--muted);">
-        <strong style="color:var(--ink); display:block; margin-bottom:4px;">🔒 Riwayat Pesanan Terkunci Demi Privasi</strong>
-        Pesanan pelanggan lain tidak ditampilkan di halaman ini. Silakan masukkan <strong>Nomor Invoice</strong> dan <strong>Nomor WhatsApp</strong> Anda pada formulir di atas untuk melihat status pesanan Anda sendiri.
+      <div class="tracker-locked-note">
+        <strong>Riwayat Pesanan Terlindungi Privasi</strong>
+        <span>Masukkan Nomor Invoice beserta Nomor WhatsApp pemesan di atas untuk menampilkan status verifikasi DP &amp; jadwal loading armada Anda.</span>
       </div>
     `;
     return;
@@ -1436,9 +1446,46 @@ document.addEventListener("DOMContentLoaded", () => {
         el("aiDetailRecBtn").onclick = () => openDetailModal(rec.pkg.id);
       } finally {
         btn.disabled = false;
-        btn.textContent = "✨ Minta Rekomendasi AI";
+        btn.textContent = "Analisis Rekomendasi Paket";
       }
     };
+  }
+
+  /* Mobile navigation toggle & scroll-spy */
+  const mobileBtn = el("mobileMenuBtn");
+  const mainNav = el("mainNav");
+  if (mobileBtn && mainNav) {
+    mobileBtn.onclick = () => {
+      const isOpen = mainNav.classList.toggle("open");
+      mobileBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    };
+    mainNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        mainNav.classList.remove("open");
+        mobileBtn.setAttribute("aria-expanded", "false");
+      });
+    });
+  }
+
+  const navAnchors = document.querySelectorAll(".nav-links a[data-nav]");
+  if (navAnchors.length && "IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            navAnchors.forEach((a) => {
+              a.classList.toggle("active", a.dataset.nav === id);
+            });
+          }
+        });
+      },
+      { rootMargin: "-28% 0px -58% 0px", threshold: 0 }
+    );
+    ["beranda", "about", "katalog", "simulasi", "proses", "riwayat", "kontak"].forEach((id) => {
+      const sec = document.getElementById(id);
+      if (sec) obs.observe(sec);
+    });
   }
 
   if (el("orderLookupForm")) {
