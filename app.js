@@ -1113,7 +1113,8 @@ function buildOrderSummaryText(order) {
     `• Permintaan Bayar : ${payRequestLabel}`,
     `• Pembayaran ke    : BCA / 0671295713 / NUR HAMIDAH`,
     ``,
-    `Mohon konfirmasi ketersediaan tanggal & detail transaksi dari Admin. Terima kasih!`
+    `*Info Verifikasi:* Pesanan baru berstatus _Menunggu Konfirmasi DP_ dan baru dikunci ke jadwal gudang & pembukuan setelah Admin memverifikasi bukti transfer Anda.`,
+    `Mohon konfirmasi ketersediaan tanggal & kirimkan bukti transfer di chat ini. Terima kasih!`
   ].join("\n");
 }
 
@@ -1168,7 +1169,6 @@ function showOrderConfirmation(order, waUrl, waOpened) {
         <div><strong>Subtotal:</strong> ${formatRp(subtotal)}${discount > 0 ? ` • <strong>Diskon:</strong> - ${formatRp(discount)}` : ""}</div>
         <div><strong>Total Pembayaran:</strong> ${formatRp(order.total)}</div>
         <div><strong>Permintaan Bayar:</strong> ${escapeHtml(order.payScheme)} (${formatRp(order.dueNow)})</div>
-        <div><strong>Pembayaran ke:</strong> BCA / 0671295713 / NUR HAMIDAH</div>
       </div>
 
       <div id="manualDpNoticePanel" style="margin-top:14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:12px;">
