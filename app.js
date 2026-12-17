@@ -315,7 +315,6 @@ function applyTenantBranding() {
   if (el("footerBrandName")) el("footerBrandName").textContent = `${t.brandName} (${t.shortCode || "AD"})`;
   if (el("footerPromoCode")) el("footerPromoCode").textContent = t.promoCode;
   const waHref = `https://wa.me/${t.whatsapp || WHATSAPP_ADMIN_DEFAULT}`;
-  if (el("aboutWaLink")) el("aboutWaLink").href = waHref;
   if (el("footerWaLink")) el("footerWaLink").href = waHref;
   if (el("promoInput")) el("promoInput").placeholder = `Kode promo (${t.promoCode})`;
   if (FAQS[3]) {
