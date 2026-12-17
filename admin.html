@@ -445,9 +445,9 @@
                 <div class="field">
                   <label for="crmStatus">Status Awal</label>
                   <select id="crmStatus" class="input">
+                    <option value="Menunggu Konfirmasi DP" selected>Menunggu Konfirmasi DP (Belum masuk ERP)</option>
                     <option value="DP Terkonfirmasi">DP Terkonfirmasi (30% masuk ERP)</option>
                     <option value="Lunas">Lunas (100% masuk ERP)</option>
-                    <option value="Menunggu Konfirmasi DP">Menunggu Konfirmasi DP</option>
                   </select>
                 </div>
                 <div class="field full">
@@ -472,7 +472,44 @@
           <div class="card" style="margin-top:18px;">
             <div class="card-head">
               <h3>Manajemen Pesanan &amp; Sinkronisasi Status (CRM ↔ ERP ↔ SCM)</h3>
-              <span class="badge badge-info">Ubah status otomatis perbarui Kas, Stok &amp; Logistik</span>
+              <span class="badge badge-info">Konfirmasi DP manual untuk mencatat ke Kas &amp; Stok ERP</span>
+            </div>
+            <div id="dpConfirmPanel" class="hidden" style="margin-bottom:16px; padding:16px; border:1px solid #93c5fd; border-radius:14px; background:#f0f7ff;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+                <div>
+                  <h4 style="margin:0; font-size:1rem; color:var(--cobalt-dark);">Konfirmasi Pembayaran DP Manual</h4>
+                  <div id="dpConfirmCustomerInfo" style="font-size:0.84rem; color:var(--muted); margin-top:2px;"></div>
+                </div>
+                <span class="badge badge-warn" id="dpConfirmInvBadge">INV</span>
+              </div>
+              <form id="dpConfirmForm" class="form-grid">
+                <input type="hidden" id="dpConfirmInvoice" />
+                <div class="field">
+                  <label for="dpConfirmAmount">Nominal DP Diterima (Rp)</label>
+                  <input id="dpConfirmAmount" type="number" min="1000" step="1000" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="dpConfirmAccount">Akun Penerima Kas</label>
+                  <select id="dpConfirmAccount" class="input">
+                    <option value="Bank BCA">Bank BCA</option>
+                    <option value="Bank Mandiri">Bank Mandiri</option>
+                    <option value="Kas Tunai">Kas Tunai</option>
+                    <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="dpConfirmDate">Tanggal Terima DP</label>
+                  <input id="dpConfirmDate" type="date" class="input" required />
+                </div>
+                <div class="field">
+                  <label for="dpConfirmRef">No. Bukti Transfer / Ref (Opsional)</label>
+                  <input id="dpConfirmRef" type="text" class="input" placeholder="Contoh: TRF-BCA-01 / BUKTI-WA" />
+                </div>
+                <div class="field full" style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="submit" class="btn btn-primary">✓ Konfirmasi DP &amp; Masuk ke ERP</button>
+                  <button type="button" id="dpConfirmCancelBtn" class="btn btn-outline">Batal</button>
+                </div>
+              </form>
             </div>
             <div class="table-wrap" id="crmOrdersTableWrap"></div>
           </div>

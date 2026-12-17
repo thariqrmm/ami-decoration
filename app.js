@@ -903,12 +903,12 @@ function openCheckoutModal() {
       <div id="checkoutError" class="field full" style="display:none; background:#fff1f2; color:var(--danger); border:1px solid #fecdd3; border-radius:10px; padding:10px 12px; font-size:0.86rem; font-weight:600;"></div>
 
       <div class="field full" style="font-size:0.82rem; color:var(--muted); margin-top:2px;">
-        Data pesanan akan disimpan dan langsung diarahkan ke WhatsApp Admin untuk konfirmasi jadwal &amp; pembayaran.
+        Data pesanan akan disimpan sebagai <strong>Menunggu Konfirmasi DP</strong> (belum masuk ke kas ERP) dan langsung diarahkan ke WhatsApp Admin untuk verifikasi DP secara manual.
       </div>
 
       <div class="field full" style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:4px;">
         <button type="button" class="btn btn-outline" onclick="closeAllOverlays()">Batal</button>
-        <button type="submit" class="btn btn-amber">Lanjutkan ke Pembayaran →</button>
+        <button type="submit" class="btn btn-amber">Kirim Pesanan (Konfirmasi Manual Admin) →</button>
       </div>
     </form>
   `;
@@ -1028,6 +1028,8 @@ function handleCheckoutSubmit(e) {
     discount,
     total,
     dueNow,
+    dpConfirmed: false,
+    dpPaidAmount: 0,
     status: "Menunggu Konfirmasi DP"
   };
 
@@ -1157,15 +1159,10 @@ function showOrderConfirmation(order, waUrl, waOpened) {
         <div><strong>Permintaan Bayar:</strong> ${escapeHtml(order.payScheme)} (${formatRp(order.dueNow)})</div>
       </div>
 
-      <div id="sandboxGatewayPanel" style="margin-top:14px; background:#f8fbff; border:1px dashed #93c5fd; border-radius:12px; padding:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <div>
-            <strong style="font-size:0.88rem; color:var(--cobalt-dark);">💳 Payment Gateway Sandbox (Simulasi Otomatis)</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">Uji pembayaran QRIS / Virtual Account tanpa uang asli — status langsung sinkron ke ERP &amp; SCM.</div>
-          </div>
-          <button type="button" class="btn btn-primary btn-sm" id="simulateSandboxPayBtn">
-            Bayar Sandbox ${formatRp(order.dueNow)}
-          </button>
+      <div id="manualDpNoticePanel" style="margin-top:14px; background:#fffbeb; border:1px solid #fcd34d; border-radius:12px; padding:12px;">
+        <strong style="font-size:0.88rem; color:#92400e;">⏳ Menunggu Konfirmasi DP Manual oleh Admin</strong>
+        <div style="font-size:0.82rem; color:#78350f; margin-top:4px; line-height:1.45;">
+          Pesanan ini baru tercatat di antrean CRM dan <strong>belum masuk ke Kas maupun Stok ERP</strong>. Silakan kirim bukti transfer DP ke WhatsApp Admin; Admin akan memverifikasi &amp; mengonfirmasi DP Anda secara manual melalui Portal Admin.
         </div>
       </div>
 
@@ -1192,22 +1189,6 @@ function showOrderConfirmation(order, waUrl, waOpened) {
     renderOrders();
     closeAllOverlays();
     el("riwayat")?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  el("simulateSandboxPayBtn").onclick = () => {
-    const targetOrder = orders.find((o) => o.invoice === order.invoice);
-    if (!targetOrder) return;
-    const isFull = (targetOrder.dueNow || 0) >= (targetOrder.total || 0);
-    targetOrder.status = isFull ? "Lunas" : "DP Terkonfirmasi";
-    targetOrder.payMethod = "Sandbox QRIS / VA (" + "SBX-" + Math.floor(100000 + Math.random() * 900000) + ")";
-    saveState();
-    renderOrders();
-    el("sandboxGatewayPanel").innerHTML = `
-      <div style="color:var(--success); font-weight:700; font-size:0.9rem;">
-        ✓ Pembayaran Sandbox Berhasil! Status pesanan otomatis diperbarui ke "${escapeHtml(targetOrder.status)}" dan tersinkronisasi ke ERP &amp; SCM Admin.
-      </div>
-    `;
-    showToast(`Pembayaran Sandbox ${order.invoice} sukses (${targetOrder.status})!`);
   };
 
   el("copyInvoiceBtn").onclick = async () => {

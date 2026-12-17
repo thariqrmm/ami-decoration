@@ -392,12 +392,17 @@ function syncOrderFinance(order) {
   }
 
   if (dpAmount > 0) {
+    const dpAccount = order.dpAccount || order.payMethod || "Transfer";
+    const dpDate = order.dpDate || today;
+    const dpRef = order.dpRef || order.invoice;
     upsertLedgerEntry({
       id: `tx-crm-dp-${order.invoice}`,
-      date: today,
+      date: dpDate,
       type: "income",
+      account: dpAccount,
+      ref: dpRef,
       category: dpAmount >= order.total ? "Pelunasan Acara (CRM)" : "DP Acara (CRM)",
-      note: `${order.invoice} — ${order.customerName} (${order.payMethod || "Transfer"})`,
+      note: `${order.invoice} — ${order.customerName} (${order.dpAccount || order.payMethod || "Konfirmasi Manual"})`,
       amount: dpAmount,
       sourceOrder: order.invoice
     });
@@ -408,6 +413,8 @@ function syncOrderFinance(order) {
       id: `tx-crm-lunas-${order.invoice}`,
       date: today,
       type: "income",
+      account: order.dpAccount || "Transfer",
+      ref: order.invoice,
       category: "Pelunasan Acara (CRM)",
       note: `Pelunasan ${order.invoice} — ${order.customerName}`,
       amount: remAmount,
@@ -982,12 +989,20 @@ function renderOrdersTable(containerId, list, compact = false) {
             <td><strong>${escapeHtml(o.invoice)}</strong><div style="font-size:0.75rem;color:var(--muted);">${escapeHtml(o.createdAt || "")}</div></td>
             <td>${escapeHtml(o.customerName)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(formatDisplayPhone(o.customerPhone))}</div></td>
             <td>${escapeHtml(o.eventDate)} • ${escapeHtml(o.eventTheme)}<div style="font-size:0.78rem;color:var(--muted);">${escapeHtml(formatDisplayAddress(o.eventAddress))}</div></td>
-            <td><strong>${formatRp(o.total)}</strong><div style="font-size:0.78rem;color:var(--muted);">Masuk: ${formatRp(getOrderPaidAmount(o))}</div></td>
+            <td><strong>${formatRp(o.total)}</strong><div style="font-size:0.78rem;color:var(--muted);">${
+              st === "Menunggu Konfirmasi DP"
+                ? `Est. DP: ${formatRp(o.dueNow)} • Belum Masuk ERP`
+                : `Masuk: ${formatRp(getOrderPaidAmount(o))}`
+            }</div></td>
             <td>
               ${
                 compact
                   ? `<span class="badge ${cls}">${escapeHtml(st)}</span>`
-                  : `<select class="input" style="min-width:170px;" onchange="updateOrderStatus('${escapeHtml(o.invoice)}', this.value)">
+                  : `${
+                      st === "Menunggu Konfirmasi DP"
+                        ? `<button type="button" class="btn btn-primary btn-sm" style="margin-bottom:6px; width:100%;" onclick="openDpConfirmModal('${escapeHtml(o.invoice)}')">✓ Konfirmasi DP</button>`
+                        : ""
+                    }<select class="input" style="min-width:170px;" onchange="updateOrderStatus('${escapeHtml(o.invoice)}', this.value)">
                       ${["Menunggu Konfirmasi DP", "DP Terkonfirmasi", "Terjadwal Pasang", "Lunas", "Selesai", "Dibatalkan"]
                         .map((opt) => `<option value="${opt}" ${st === opt ? "selected" : ""}>${opt}</option>`)
                         .join("")}
@@ -1266,9 +1281,32 @@ window.updateLogistics = (invoice, val) => {
   showToast(`Logistik ${invoice} (${val}) disinkronkan ke ERP & CRM.`);
 };
 
+window.openDpConfirmModal = (invoice) => {
+  const ord = ordersState.find((o) => o.invoice === invoice);
+  if (!ord) return;
+  const panel = el("dpConfirmPanel");
+  if (!panel) return;
+  el("dpConfirmInvoice").value = ord.invoice;
+  el("dpConfirmInvBadge").textContent = ord.invoice;
+  el("dpConfirmCustomerInfo").textContent = `${ord.customerName} • Total ${formatRp(ord.total)} (Est. DP: ${formatRp(ord.dueNow)})`;
+  el("dpConfirmAmount").value = ord.dueNow || Math.round((Number(ord.total) || 0) * 0.3);
+  el("dpConfirmAccount").value = "Bank BCA";
+  el("dpConfirmDate").value = new Date().toISOString().slice(0, 10);
+  el("dpConfirmRef").value = "";
+  panel.classList.remove("hidden");
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  el("dpConfirmAmount").focus();
+};
+
 window.updateOrderStatus = (invoice, newStatus) => {
   const ord = ordersState.find((o) => o.invoice === invoice);
   if (!ord) return;
+  if ((ord.status || "Menunggu Konfirmasi DP") === "Menunggu Konfirmasi DP" && newStatus === "DP Terkonfirmasi") {
+    renderAll();
+    window.openDpConfirmModal(invoice);
+    showToast("Silakan isi nominal & akun penerima DP pada form Konfirmasi DP.");
+    return;
+  }
   ord.status = newStatus;
   syncOrderAcrossModules(ord, { notifySyncLog: true });
   saveAll();
@@ -1498,6 +1536,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const pkgName = pkgOpt.dataset.name;
     const status = el("crmStatus").value;
     const dueNow = status === "Lunas" ? pkgPrice : Math.round(pkgPrice * 0.3);
+    const isConfirmed = status !== "Menunggu Konfirmasi DP";
 
     const newOrder = {
       invoice: "AD-" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.floor(1000 + Math.random() * 9000),
@@ -1508,13 +1547,15 @@ document.addEventListener("DOMContentLoaded", () => {
       eventTheme: el("crmTheme").value,
       eventAddress: el("crmAddress").value.trim(),
       payScheme: status === "Lunas" ? "Lunas 100%" : "DP 30%",
-      payMethod: "Input Admin",
+      payMethod: isConfirmed ? "Input Admin" : "Menunggu Konfirmasi",
       notes: "Dicatat langsung melalui Portal Admin",
       items: [{ id: pkgId, pkgId, name: pkgName, price: pkgPrice, qty: 1 }],
       subtotal: pkgPrice,
       discount: 0,
       total: pkgPrice,
       dueNow,
+      dpConfirmed: isConfirmed,
+      dpPaidAmount: isConfirmed ? dueNow : 0,
       status
     };
 
@@ -1526,6 +1567,46 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAll();
     showToast(`Pesanan ${newOrder.invoice} disimpan & disinkronkan ke ERP + SCM!`);
   };
+
+  if (el("dpConfirmForm")) {
+    el("dpConfirmForm").onsubmit = (e) => {
+      e.preventDefault();
+      const invoice = el("dpConfirmInvoice").value;
+      const ord = ordersState.find((o) => o.invoice === invoice);
+      if (!ord) return;
+      const dpAmount = Number(el("dpConfirmAmount").value);
+      if (!Number.isFinite(dpAmount) || dpAmount <= 0) {
+        showToast("Nominal DP harus lebih dari Rp 0.");
+        return;
+      }
+      const account = el("dpConfirmAccount").value;
+      const date = el("dpConfirmDate").value || new Date().toISOString().slice(0, 10);
+      const ref = el("dpConfirmRef").value.trim();
+
+      ord.dueNow = dpAmount;
+      ord.dpPaidAmount = dpAmount;
+      ord.dpConfirmed = true;
+      ord.dpAccount = account;
+      ord.dpDate = date;
+      ord.dpRef = ref || ord.invoice;
+      ord.payMethod = account;
+      ord.status = dpAmount >= Number(ord.total) ? "Lunas" : "DP Terkonfirmasi";
+
+      syncOrderAcrossModules(ord, { notifySyncLog: true });
+      saveAll();
+      el("dpConfirmPanel").classList.add("hidden");
+      e.target.reset();
+      renderAll();
+      showToast(`DP ${ord.invoice} (${formatRp(dpAmount)} via ${account}) dikonfirmasi & masuk ke ERP!`);
+    };
+  }
+
+  if (el("dpConfirmCancelBtn")) {
+    el("dpConfirmCancelBtn").onclick = () => {
+      el("dpConfirmPanel").classList.add("hidden");
+      renderAll();
+    };
+  }
 
   el("passwordChangeForm").onsubmit = async (e) => {
     e.preventDefault();
