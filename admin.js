@@ -6,8 +6,8 @@ const STORAGE_KEYS = {
   session: "ami_decoration_admin_session_v1"
 };
 
-const DEFAULT_USER = "masamba25";
-const DEFAULT_PASS_HASH = "b3282a2f2a28757b3a18ab833de16a9c54518c0b0cf493e3f0a7cf09386f326a";
+const DEFAULT_USER = "amidecor";
+const DEFAULT_PASS_HASH = "b1cf862f40053f2cb774b6b128782fd1a3b3ebfc9429adadb9940217bbd40dbb";
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
 /* Mapping paket CRM ke kebutuhan persediaan ERP (Bill of Materials) */
